@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Charts Demo - Restaurant System{% endblock %}
+
+{% block content %}
+<div style="padding: 3rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <h1 style="color: white; text-align: center; margin-bottom: 1rem; font-size: 3rem;">
+            📊 Analytics Charts Demo
+        </h1>
+        <p style="color: rgba(255,255,255,0.9); text-align: center; font-size: 1.2rem; margin-bottom: 3rem;">
+            Click on any module below to see interactive charts and visualizations
+        </p>
+        
+        <!-- Navigation Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+            <!-- Billing Charts -->
+            <a href="/billing-charts" style="text-decoration: none;">
+                <div style="background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fas fa-cash-register" style="font-size: 2.5rem; color: white;"></i>
+                    </div>
+                    <h2 style="margin: 0 0 1rem 0; color: #333; font-size: 1.5rem;">Billing Analytics</h2>
+                    <p style="margin: 0; color: #666; line-height: 1.6;">
+                        View payment methods, hourly sales patterns, top selling items, and category distribution charts.
+                    </p>
+                    <div style="margin-top: 1.5rem; color: #4CAF50; font-weight: 600;">
+                        View 4 Charts →
+                    </div>
+                </div>
+            </a>
+            
+            <!-- Inventory Charts -->
+            <a href="/inventory-charts" style="text-decoration: none;">
+                <div style="background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fas fa-boxes" style="font-size: 2.5rem; color: white;"></i>
+                    </div>
+                    <h2 style="margin: 0 0 1rem 0; color: #333; font-size: 1.5rem;">Inventory Analytics</h2>
+                    <p style="margin: 0; color: #666; line-height: 1.6;">
+                        Monitor stock levels, status distribution, inventory value, and reorder priorities with visual charts.
+                    </p>
+                    <div style="margin-top: 1.5rem; color: #FF9800; font-weight: 600;">
+                        View 4 Charts →
+                    </div>
+                </div>
+            </a>
+            
+            <!-- Test Charts -->
+            <a href="/test-charts" style="text-decoration: none;">
+                <div style="background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fas fa-vial" style="font-size: 2.5rem; color: white;"></i>
+                    </div>
+                    <h2 style="margin: 0 0 1rem 0; color: #333; font-size: 1.5rem;">Test Chart</h2>
+                    <p style="margin: 0; color: #666; line-height: 1.6;">
+                        Simple test page to verify Chart.js is working correctly with a basic bar chart example.
+                    </p>
+                    <div style="margin-top: 1.5rem; color: #2196F3; font-weight: 600;">
+                        View Test →
+                    </div>
+                </div>
+            </a>
+            
+            <!-- Admin Dashboard -->
+            <a href="/admin" style="text-decoration: none;">
+                <div style="background: white; border-radius: 20px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fas fa-tachometer-alt" style="font-size: 2.5rem; color: white;"></i>
+                    </div>
+                    <h2 style="margin: 0 0 1rem 0; color: #333; font-size: 1.5rem;">Admin Dashboard</h2>
+                    <p style="margin: 0; color: #666; line-height: 1.6;">
+                        Comprehensive dashboard with all analytics, charts, and monitoring tools in one place.
+                    </p>
+                    <div style="margin-top: 1.5rem; color: #9C27B0; font-weight: 600;">
+                        View Dashboard →
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <!-- Features List -->
+        <div style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 20px; padding: 2.5rem; color: white;">
+            <h3 style="margin: 0 0 1.5rem 0; font-size: 1.5rem;">✨ Chart Features</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div>
+                    <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">📊 Interactive</div>
+                    <div style="opacity: 0.9; font-size: 0.95rem;">Hover over charts to see detailed tooltips with values</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">🎨 Colorful</div>
+                    <div style="opacity: 0.9; font-size: 0.95rem;">Beautiful gradients and color schemes for easy reading</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">📱 Responsive</div>
+                    <div style="opacity: 0.9; font-size: 0.95rem;">Works perfectly on desktop, tablet, and mobile devices</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">⚡ Fast</div>
+                    <div style="opacity: 0.9; font-size: 0.95rem;">Charts load instantly with smooth animations</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Back to Main -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="/" style="display: inline-block; background: white; color: #667eea; padding: 1rem 2rem; border-radius: 10px; text-decoration: none; font-weight: 600; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                ← Back to Main Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+a > div:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3) !important;
+}
+</style>
+{% endblock %}

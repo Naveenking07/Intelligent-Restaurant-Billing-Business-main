@@ -1,0 +1,1354 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory - Restaurant Billing System{% endblock %}
+
+{% block content %}
+<div class="inventory-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-left">
+            <div class="page-title">
+                <h1><i class="fas fa-boxes"></i> Inventory Management</h1>
+                <p class="page-subtitle">Monitor and manage your restaurant inventory</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="header-actions">
+                <button class="btn btn-outline" id="generate-forecast">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="btn-text">Generate Forecast</span>
+                </button>
+                <button class="btn btn-primary" id="add-item-btn">
+                    <i class="fas fa-plus"></i>
+                    <span class="btn-text">Add Item</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Dashboard -->
+    <div class="stats-dashboard">
+        <div class="stats-container">
+            <div class="stat-card critical-card">
+                <div class="stat-header">
+                    <div class="stat-icon critical">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-badge critical">Critical</div>
+                </div>
+                <div class="stat-body">
+                    <div class="stat-number" id="critical-count">0</div>
+                    <div class="stat-label">Critical Stock Items</div>
+                </div>
+            </div>
+
+            <div class="stat-card warning-card">
+                <div class="stat-header">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-badge warning">Low Stock</div>
+                </div>
+                <div class="stat-body">
+                    <div class="stat-number" id="low-stock-count">0</div>
+                    <div class="stat-label">Low Stock Items</div>
+                </div>
+            </div>
+
+            <div class="stat-card success-card">
+                <div class="stat-header">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-badge success">Good Stock</div>
+                </div>
+                <div class="stat-body">
+                    <div class="stat-number" id="good-stock-count">0</div>
+                    <div class="stat-label">Good Stock Items</div>
+                </div>
+            </div>
+
+            <div class="stat-card info-card">
+                <div class="stat-header">
+                    <div class="stat-icon info">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="stat-badge info">Total Value</div>
+                </div>
+                <div class="stat-body">
+                    <div class="stat-number" id="total-value">₹0</div>
+                    <div class="stat-label">Current Inventory Value</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content-area">
+        <!-- Content Navigation -->
+        <div class="content-navigation">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="inventory">
+                    <i class="fas fa-list"></i>
+                    <span class="tab-text">Inventory List</span>
+                </button>
+                <button class="nav-tab" data-tab="alerts">
+                    <i class="fas fa-bell"></i>
+                    <span class="tab-text">Stock Alerts</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Inventory Content -->
+        <div class="tab-content active" id="inventory-content">
+            <div class="content-header">
+                <div class="content-title">
+                    <h2>Inventory Items</h2>
+                    <p class="content-subtitle">Manage your restaurant inventory items</p>
+                </div>
+                <div class="content-filters">
+                    <div class="filter-group">
+                        <select id="stock-filter" class="filter-select">
+                            <option value="">All Items</option>
+                            <option value="critical">Critical Stock</option>
+                            <option value="low">Low Stock</option>
+                            <option value="good">Good Stock</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="search-inventory" placeholder="Search items..." class="search-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-wrapper">
+                    <table class="data-table inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Current Stock</th>
+                                <th>Minimum Stock</th>
+                                <th>Unit</th>
+                                <th>Cost/Unit</th>
+                                <th>Total Value</th>
+                                <th>Status</th>
+                                <th>Supplier</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-tbody">
+                            {% for item in inventory %}
+                            <tr data-status="{{ 'critical' if item.current_stock < item.minimum_stock * 0.5 else 'low' if item.current_stock < item.minimum_stock else 'good' }}" data-id="{{ item.id }}">
+                                <td>
+                                    <div class="item-name-cell">
+                                        <span class="item-name">{{ item.ingredient_name }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="stock-value">{{ item.current_stock }}</span>
+                                    <span class="stock-unit">{{ item.unit }}</span>
+                                </td>
+                                <td>
+                                    <span class="stock-value">{{ item.minimum_stock }}</span>
+                                    <span class="stock-unit">{{ item.unit }}</span>
+                                </td>
+                                <td>{{ item.unit }}</td>
+                                <td class="currency">₹{{ "%.2f"|format(item.cost_per_unit) }}</td>
+                                <td class="currency">₹{{ "%.2f"|format(item.current_stock * item.cost_per_unit) }}</td>
+                                <td>
+                                    <span class="status {{ 'critical' if item.current_stock < item.minimum_stock * 0.5 else 'low' if item.current_stock < item.minimum_stock else 'good' }}">
+                                        {{ 'Critical' if item.current_stock < item.minimum_stock * 0.5 else 'Low Stock' if item.current_stock < item.minimum_stock else 'Good' }}
+                                    </span>
+                                </td>
+                                <td>{{ item.supplier }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-icon btn-edit" onclick="editItem({{ item.id }})" title="Edit Item">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn-icon btn-update" onclick="updateStock({{ item.id }})" title="Update Stock">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Content -->
+        <div class="tab-content" id="alerts-content">
+            <div class="content-header">
+                <div class="content-title">
+                    <h2>Stock Alerts</h2>
+                    <p class="content-subtitle">Items requiring immediate attention</p>
+                </div>
+            </div>
+            
+            <div class="alerts-container">
+                <div class="alert-section critical-alerts">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Critical Stock Items</h3>
+                    <div class="alerts-list" id="critical-alerts-list">
+                        <!-- Critical alerts will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="alert-section low-alerts">
+                    <h3><i class="fas fa-exclamation-circle"></i> Low Stock Items</h3>
+                    <div class="alerts-list" id="low-alerts-list">
+                        <!-- Low stock alerts will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Item Modal -->
+<div id="item-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-title">Add New Item</h3>
+            <span class="close" id="close-item-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="item-form">
+                <div class="form-group">
+                    <label for="item-name">Item Name</label>
+                    <input type="text" id="item-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="current-stock">Current Stock</label>
+                    <input type="number" id="current-stock" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="minimum-stock">Minimum Stock</label>
+                    <input type="number" id="minimum-stock" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="unit">Unit</label>
+                    <select id="unit" required>
+                        <option value="">Select Unit</option>
+                        <option value="kg">Kilograms</option>
+                        <option value="liters">Liters</option>
+                        <option value="pieces">Pieces</option>
+                        <option value="packets">Packets</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cost-per-unit">Cost per Unit</label>
+                    <input type="number" id="cost-per-unit" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="supplier">Supplier</label>
+                    <input type="text" id="supplier" required>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancel-item">Cancel</button>
+            <button class="btn btn-primary" id="save-item">Save Item</button>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Update Modal -->
+<div id="stock-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Update Stock</h3>
+            <span class="close" id="close-stock-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="stock-form">
+                <div class="form-group">
+                    <label for="stock-item-name">Item</label>
+                    <input type="text" id="stock-item-name" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="current-stock-display">Current Stock</label>
+                    <input type="text" id="current-stock-display" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="stock-change">Add/Remove Stock</label>
+                    <input type="number" id="stock-change" step="0.01" placeholder="Enter positive to add, negative to remove">
+                </div>
+                <div class="form-group">
+                    <label for="stock-reason">Reason</label>
+                    <select id="stock-reason">
+                        <option value="purchase">Purchase</option>
+                        <option value="usage">Usage</option>
+                        <option value="wastage">Wastage</option>
+                        <option value="adjustment">Adjustment</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancel-stock">Cancel</button>
+            <button class="btn btn-primary" id="save-stock">Update Stock</button>
+        </div>
+    </div>
+</div>
+
+<!-- Inventory Analytics Section -->
+<div class="analytics-section" style="margin-top: 2rem; padding: 2rem; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+    <div class="analytics-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #f0f0f0;">
+        <div>
+            <h2 style="margin: 0; font-size: 1.5rem; color: #333;"><i class="fas fa-chart-line"></i> Inventory Analytics</h2>
+            <p style="margin: 0.5rem 0 0 0; color: #666;">Stock levels, trends, and forecasts</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div style="background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Critical Items</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="inv-critical-count">0</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Low Stock</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="inv-low-count">0</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Good Stock</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="inv-good-count">0</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Total Value</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="inv-total-value">₹0</div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+        <!-- Stock Levels Chart -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-boxes"></i> Stock Levels</h3>
+            <div style="height: 300px;">
+                <canvas id="inv-stock-levels-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Stock Status Distribution -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-chart-pie"></i> Stock Status</h3>
+            <div style="height: 300px;">
+                <canvas id="inv-status-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Inventory Value Chart -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-rupee-sign"></i> Inventory Value</h3>
+            <div style="height: 300px;">
+                <canvas id="inv-value-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Reorder Alerts -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-exclamation-triangle"></i> Reorder Priority</h3>
+            <div style="height: 300px;">
+                <canvas id="inv-reorder-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    updateInventoryOverview();
+    setupEventListeners();
+    // Initialize inventory charts
+    setTimeout(initInventoryAnalytics, 500);
+});
+
+function updateInventoryOverview() {
+    const rows = document.querySelectorAll('#inventory-tbody tr');
+    let critical = 0, low = 0, good = 0, totalValue = 0;
+    
+    rows.forEach(row => {
+        const status = row.dataset.status;
+        const valueCell = row.cells[5].textContent.replace('₹', '').replace(',', '');
+        const value = parseFloat(valueCell) || 0;
+        totalValue += value;
+        
+        if (status === 'critical') critical++;
+        else if (status === 'low') low++;
+        else good++;
+    });
+    
+    document.getElementById('critical-count').textContent = critical;
+    document.getElementById('low-stock-count').textContent = low;
+    document.getElementById('good-stock-count').textContent = good;
+    document.getElementById('total-value').textContent = `₹${totalValue.toFixed(2)}`;
+}
+
+function setupEventListeners() {
+    // Filter and search
+    document.getElementById('stock-filter').addEventListener('change', filterInventory);
+    document.getElementById('search-inventory').addEventListener('input', filterInventory);
+    
+    // Tab navigation
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            const targetTab = this.dataset.tab;
+            switchTab(targetTab);
+        });
+    });
+    
+    // Modal controls
+    document.getElementById('add-item-btn').addEventListener('click', () => openItemModal());
+    document.getElementById('close-item-modal').addEventListener('click', closeItemModal);
+    document.getElementById('close-stock-modal').addEventListener('click', closeStockModal);
+    document.getElementById('cancel-item').addEventListener('click', closeItemModal);
+    document.getElementById('cancel-stock').addEventListener('click', closeStockModal);
+    
+    // Form submissions
+    document.getElementById('save-item').addEventListener('click', saveItem);
+    document.getElementById('save-stock').addEventListener('click', saveStock);
+    
+    // Generate Forecast button
+    document.getElementById('generate-forecast').addEventListener('click', generateForecast);
+}
+
+function switchTab(tabName) {
+    // Remove active class from all tabs and content
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Add active class to selected tab and content
+    document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+    document.getElementById(`${tabName}-content`).classList.add('active');
+    
+    // If switching to alerts tab, populate alerts
+    if (tabName === 'alerts') {
+        populateAlerts();
+    }
+}
+
+function populateAlerts() {
+    const rows = document.querySelectorAll('#inventory-tbody tr');
+    const criticalAlerts = document.getElementById('critical-alerts-list');
+    const lowAlerts = document.getElementById('low-alerts-list');
+    
+    criticalAlerts.innerHTML = '';
+    lowAlerts.innerHTML = '';
+    
+    rows.forEach(row => {
+        const status = row.dataset.status;
+        const itemName = row.cells[0].textContent.trim();
+        const currentStock = row.cells[1].textContent.trim();
+        const minStock = row.cells[2].textContent.trim();
+        
+        if (status === 'critical' || status === 'low') {
+            const alertItem = document.createElement('div');
+            alertItem.className = `alert-item ${status}`;
+            alertItem.innerHTML = `
+                <div class="alert-content">
+                    <div class="alert-title">${itemName}</div>
+                    <div class="alert-details">Current: ${currentStock} | Minimum: ${minStock}</div>
+                </div>
+                <div class="alert-actions">
+                    <button class="btn btn-sm btn-primary" onclick="updateStock(${row.dataset.id || Array.from(row.parentNode.children).indexOf(row) + 1})">
+                        Update Stock
+                    </button>
+                </div>
+            `;
+            
+            if (status === 'critical') {
+                criticalAlerts.appendChild(alertItem);
+            } else {
+                lowAlerts.appendChild(alertItem);
+            }
+        }
+    });
+    
+    if (criticalAlerts.children.length === 0) {
+        criticalAlerts.innerHTML = '<div class="no-alerts">No critical stock items</div>';
+    }
+    
+    if (lowAlerts.children.length === 0) {
+        lowAlerts.innerHTML = '<div class="no-alerts">No low stock items</div>';
+    }
+}
+
+function filterInventory() {
+    const statusFilter = document.getElementById('stock-filter').value;
+    const searchTerm = document.getElementById('search-inventory').value.toLowerCase();
+    const rows = document.querySelectorAll('#inventory-tbody tr');
+    
+    rows.forEach(row => {
+        const status = row.dataset.status;
+        const itemName = row.cells[0].textContent.toLowerCase();
+        const supplier = row.cells[7].textContent.toLowerCase();
+        
+        const matchesStatus = !statusFilter || status === statusFilter;
+        const matchesSearch = !searchTerm || itemName.includes(searchTerm) || supplier.includes(searchTerm);
+        
+        row.style.display = matchesStatus && matchesSearch ? '' : 'none';
+    });
+}
+
+function openItemModal(itemId = null) {
+    document.getElementById('item-modal').style.display = 'block';
+    document.getElementById('modal-title').textContent = itemId ? 'Edit Item' : 'Add New Item';
+    
+    if (itemId) {
+        // Load item data for editing
+        // This would typically fetch data from the server
+    } else {
+        // Clear form for new item
+        document.getElementById('item-form').reset();
+    }
+}
+
+function closeItemModal() {
+    document.getElementById('item-modal').style.display = 'none';
+}
+
+function closeStockModal() {
+    document.getElementById('stock-modal').style.display = 'none';
+}
+
+function editItem(itemId) {
+    openItemModal(itemId);
+}
+
+function updateStock(itemId) {
+    // Find the row with the matching item ID in the data-id attribute or by position
+    const rows = document.querySelectorAll('#inventory-tbody tr');
+    let targetRow = null;
+    
+    // Try to find row by data-id first, then fall back to index
+    for (let row of rows) {
+        if (row.dataset.id == itemId) {
+            targetRow = row;
+            break;
+        }
+    }
+    
+    // If not found by data-id, try by index (itemId as row number)
+    if (!targetRow && itemId <= rows.length) {
+        targetRow = rows[itemId - 1];
+    }
+    
+    if (targetRow) {
+        const itemName = targetRow.cells[0].textContent.trim();
+        const currentStock = targetRow.cells[1].textContent.trim();
+        
+        document.getElementById('stock-item-name').value = itemName;
+        document.getElementById('current-stock-display').value = currentStock;
+        document.getElementById('stock-change').value = '';
+        document.getElementById('stock-modal').style.display = 'block';
+    } else {
+        alert('Item not found');
+    }
+}
+
+function saveItem() {
+    const formData = {
+        name: document.getElementById('item-name').value,
+        current_stock: parseFloat(document.getElementById('current-stock').value),
+        minimum_stock: parseFloat(document.getElementById('minimum-stock').value),
+        unit: document.getElementById('unit').value,
+        cost_per_unit: parseFloat(document.getElementById('cost-per-unit').value),
+        supplier: document.getElementById('supplier').value
+    };
+    
+    // Validate form data
+    if (!formData.name || !formData.current_stock || !formData.minimum_stock || 
+        !formData.unit || !formData.cost_per_unit || !formData.supplier) {
+        alert('Please fill in all fields');
+        return;
+    }
+    
+    // Show loading state
+    const saveBtn = document.getElementById('save-item');
+    const originalText = saveBtn.textContent;
+    saveBtn.textContent = 'Saving...';
+    saveBtn.disabled = true;
+    
+    fetch('/api/inventory/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Item added successfully!');
+            closeItemModal();
+            location.reload(); // Refresh the page to show the new item
+        } else {
+            alert('Error adding item: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding item. Please try again.');
+    })
+    .finally(() => {
+        saveBtn.textContent = originalText;
+        saveBtn.disabled = false;
+    });
+}
+
+function saveStock() {
+    const formData = {
+        item_name: document.getElementById('stock-item-name').value,
+        stock_change: parseFloat(document.getElementById('stock-change').value),
+        reason: document.getElementById('stock-reason').value
+    };
+    
+    // Validate form data
+    if (!formData.stock_change || formData.stock_change === 0) {
+        alert('Please enter a stock change amount');
+        return;
+    }
+    
+    // Show loading state
+    const saveBtn = document.getElementById('save-stock');
+    const originalText = saveBtn.textContent;
+    saveBtn.textContent = 'Updating...';
+    saveBtn.disabled = true;
+    
+    fetch('/api/inventory/update_stock', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Stock updated successfully!');
+            closeStockModal();
+            location.reload(); // Refresh the page to show updated stock
+        } else {
+            alert('Error updating stock: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating stock. Please try again.');
+    })
+    .finally(() => {
+        saveBtn.textContent = originalText;
+        saveBtn.disabled = false;
+    });
+}
+
+function generateForecast() {
+    const btn = document.getElementById('generate-forecast');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+    btn.disabled = true;
+    
+    // Get forecast period (default 7 days)
+    const days = 7;
+    
+    fetch(`/api/inventory/forecast?days=${days}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showForecastModal(data.data, data.days_ahead);
+            } else {
+                alert('Error generating forecast: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error generating forecast. Please try again.');
+        })
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+}
+
+function showForecastModal(forecastData, daysAhead) {
+    // Create forecast modal if it doesn't exist
+    let modal = document.getElementById('forecast-modal');
+    if (!modal) {
+        modal = createForecastModal();
+        document.body.appendChild(modal);
+    }
+    
+    // Populate forecast data
+    const tbody = modal.querySelector('#forecast-tbody');
+    tbody.innerHTML = forecastData.map(item => `
+        <tr class="${item.shortage > 0 ? 'shortage-row' : ''}">
+            <td>${item.ingredient_name}</td>
+            <td>${item.current_stock.toFixed(1)}</td>
+            <td>${item.avg_daily_usage.toFixed(2)}</td>
+            <td>${item.forecasted_usage.toFixed(1)}</td>
+            <td>${item.required_stock.toFixed(1)}</td>
+            <td class="${item.shortage > 0 ? 'shortage' : 'sufficient'}">
+                ${item.shortage > 0 ? item.shortage.toFixed(1) : 'Sufficient'}
+            </td>
+            <td>
+                <span class="action-badge ${item.action_needed === 'Order Required' ? 'order-required' : 'sufficient'}">
+                    ${item.action_needed}
+                </span>
+            </td>
+        </tr>
+    `).join('');
+    
+    // Update modal title
+    modal.querySelector('.modal-title').textContent = `${daysAhead}-Day Inventory Forecast`;
+    
+    // Show modal
+    modal.style.display = 'block';
+}
+
+function createForecastModal() {
+    const modal = document.createElement('div');
+    modal.id = 'forecast-modal';
+    modal.className = 'modal';
+    modal.innerHTML = `
+        <div class="modal-content forecast-modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Inventory Forecast</h3>
+                <span class="close" onclick="closeForecastModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="forecast-info">
+                    <p><i class="fas fa-info-circle"></i> This forecast predicts ingredient requirements based on historical usage patterns.</p>
+                </div>
+                <div class="table-wrapper">
+                    <table class="forecast-table">
+                        <thead>
+                            <tr>
+                                <th>Ingredient</th>
+                                <th>Current Stock</th>
+                                <th>Daily Usage</th>
+                                <th>Forecasted Usage</th>
+                                <th>Required Stock</th>
+                                <th>Shortage</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forecast-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeForecastModal()">Close</button>
+                <button class="btn btn-primary" onclick="exportForecast()">
+                    <i class="fas fa-download"></i> Export Forecast
+                </button>
+            </div>
+        </div>
+    `;
+    return modal;
+}
+
+function closeForecastModal() {
+    const modal = document.getElementById('forecast-modal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function exportForecast() {
+    const table = document.querySelector('#forecast-modal .forecast-table');
+    if (table) {
+        const csv = tableToCSV(table);
+        downloadCSV(csv, `inventory_forecast_${new Date().toISOString().split('T')[0]}.csv`);
+    }
+}
+
+function tableToCSV(table) {
+    const rows = table.querySelectorAll('tr');
+    const csv = [];
+    
+    rows.forEach(row => {
+        const cols = row.querySelectorAll('th, td');
+        const rowData = [];
+        cols.forEach(col => {
+            let text = col.textContent.trim();
+            // Clean up action badges
+            if (col.querySelector('.action-badge')) {
+                text = col.querySelector('.action-badge').textContent.trim();
+            }
+            // Escape quotes and wrap in quotes if contains comma
+            if (text.includes(',') || text.includes('"')) {
+                text = '"' + text.replace(/"/g, '""') + '"';
+            }
+            rowData.push(text);
+        });
+        csv.push(rowData.join(','));
+    });
+    
+    return csv.join('\n');
+}
+
+function downloadCSV(csv, filename) {
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+</script>
+
+<style>
+.inventory-dashboard {
+    padding: 2rem;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.inventory-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.inventory-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.overview-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.overview-card.critical {
+    border-left: 4px solid #dc3545;
+}
+
+.overview-card.warning {
+    border-left: 4px solid #ffc107;
+}
+
+.overview-card.good {
+    border-left: 4px solid #28a745;
+}
+
+.overview-card.info {
+    border-left: 4px solid #17a2b8;
+}
+
+.card-icon {
+    font-size: 2rem;
+    opacity: 0.7;
+}
+
+.card-content h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    color: #666;
+}
+
+.card-value {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+.card-subtitle {
+    font-size: 0.875rem;
+    color: #888;
+}
+
+.inventory-table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.table-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table-filters {
+    display: flex;
+    gap: 1rem;
+}
+
+.table-filters select,
+.table-filters input {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.inventory-table th,
+.inventory-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.inventory-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-badge.critical {
+    background: #dc3545;
+    color: white;
+}
+
+.status-badge.low {
+    background: #ffc107;
+    color: #212529;
+}
+
+.status-badge.good {
+    background: #28a745;
+    color: white;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    color: #666;
+    border-radius: 4px;
+    margin: 0 0.25rem;
+}
+
+.btn-icon:hover {
+    background: #f8f9fa;
+    color: #333;
+}
+
+/* Modal styles */
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+}
+
+.modal-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.close {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #666;
+}
+
+.close:hover {
+    color: #333;
+}
+
+/* Forecast Modal Styles */
+.forecast-modal-content {
+    max-width: 1000px;
+    width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.forecast-info {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #667eea;
+}
+
+.forecast-info i {
+    color: #667eea;
+    margin-right: 0.5rem;
+}
+
+.forecast-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.forecast-table th,
+.forecast-table td {
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.forecast-table th {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    font-weight: 600;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.8rem;
+}
+
+.forecast-table tr:hover {
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.shortage-row {
+    background: rgba(220, 53, 69, 0.05);
+}
+
+.shortage-row:hover {
+    background: rgba(220, 53, 69, 0.1);
+}
+
+.shortage {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+.sufficient {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.action-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.action-badge.order-required {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.3);
+}
+
+.action-badge.sufficient {
+    background: linear-gradient(135deg, #28a745, #218838);
+    color: white;
+    box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+</style>
+
+<script>
+// Inventory Analytics JavaScript
+let inventoryCharts = {};
+
+function initInventoryAnalytics() {
+    if (typeof Chart === 'undefined') {
+        setTimeout(initInventoryAnalytics, 500);
+        return;
+    }
+    loadInventoryAnalytics();
+}
+
+async function loadInventoryAnalytics() {
+    try {
+        // Load inventory data
+        const invResp = await fetch('/api/reports/inventory');
+        const invData = await invResp.json();
+        
+        if (invData.success) {
+            // Update stats
+            document.getElementById('inv-critical-count').textContent = invData.summary.critical_count || 0;
+            document.getElementById('inv-low-count').textContent = invData.summary.low_stock_count || 0;
+            document.getElementById('inv-good-count').textContent = 
+                (invData.summary.total_items - invData.summary.low_stock_count - invData.summary.critical_count) || 0;
+            document.getElementById('inv-total-value').textContent = 
+                '₹' + (invData.summary.total_value || 0).toFixed(2);
+            
+            // Update charts
+            updateInventoryStockLevelsChart(invData.data);
+            updateInventoryStatusChart(invData.summary);
+            updateInventoryValueChart(invData.data);
+            updateInventoryReorderChart(invData.data);
+        }
+        
+    } catch (error) {
+        console.error('Error loading inventory analytics:', error);
+    }
+}
+
+function updateInventoryStockLevelsChart(inventoryData) {
+    const ctx = document.getElementById('inv-stock-levels-chart');
+    if (!ctx) return;
+    
+    if (inventoryCharts.stockLevels) {
+        inventoryCharts.stockLevels.destroy();
+    }
+    
+    const items = inventoryData.slice(0, 10);
+    
+    inventoryCharts.stockLevels = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: items.map(item => item.ingredient_name),
+            datasets: [
+                {
+                    label: 'Current Stock',
+                    data: items.map(item => item.current_stock),
+                    backgroundColor: items.map(item => {
+                        if (item.current_stock < item.minimum_stock * 0.5) return '#E91E63';
+                        if (item.current_stock < item.minimum_stock) return '#FF9800';
+                        return '#4CAF50';
+                    }),
+                    borderRadius: 8
+                },
+                {
+                    label: 'Min Stock',
+                    data: items.map(item => item.minimum_stock),
+                    backgroundColor: 'rgba(0,0,0,0.15)',
+                    borderRadius: 8
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function updateInventoryStatusChart(summary) {
+    const ctx = document.getElementById('inv-status-chart');
+    if (!ctx) return;
+    
+    if (inventoryCharts.status) {
+        inventoryCharts.status.destroy();
+    }
+    
+    const goodStock = summary.total_items - summary.low_stock_count - summary.critical_count;
+    
+    inventoryCharts.status = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Good Stock', 'Low Stock', 'Critical'],
+            datasets: [{
+                data: [goodStock, summary.low_stock_count, summary.critical_count],
+                backgroundColor: ['#4CAF50', '#FF9800', '#E91E63'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+function updateInventoryValueChart(inventoryData) {
+    const ctx = document.getElementById('inv-value-chart');
+    if (!ctx) return;
+    
+    if (inventoryCharts.value) {
+        inventoryCharts.value.destroy();
+    }
+    
+    const topValueItems = inventoryData
+        .map(item => ({
+            name: item.ingredient_name,
+            value: item.current_stock * item.cost_per_unit
+        }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 8);
+    
+    inventoryCharts.value = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: topValueItems.map(item => item.name),
+            datasets: [{
+                label: 'Value (₹)',
+                data: topValueItems.map(item => item.value),
+                backgroundColor: '#2196F3',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateInventoryReorderChart(inventoryData) {
+    const ctx = document.getElementById('inv-reorder-chart');
+    if (!ctx) return;
+    
+    if (inventoryCharts.reorder) {
+        inventoryCharts.reorder.destroy();
+    }
+    
+    const reorderItems = inventoryData
+        .filter(item => item.current_stock < item.minimum_stock)
+        .map(item => ({
+            name: item.ingredient_name,
+            shortage: item.minimum_stock - item.current_stock
+        }))
+        .sort((a, b) => b.shortage - a.shortage)
+        .slice(0, 8);
+    
+    if (reorderItems.length === 0) {
+        ctx.parentElement.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 300px; color: #4CAF50; font-size: 1.2rem;"><i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i> All items well stocked!</div>';
+        return;
+    }
+    
+    inventoryCharts.reorder = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: reorderItems.map(item => item.name),
+            datasets: [{
+                label: 'Shortage Amount',
+                data: reorderItems.map(item => item.shortage),
+                backgroundColor: '#E91E63',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: { beginAtZero: true }
+            }
+        }
+    });
+}
+
+// Initialize inventory analytics when page loads
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(initInventoryAnalytics, 2000);
+    });
+} else {
+    setTimeout(initInventoryAnalytics, 2000);
+}
+</script>
+{% endblock %}

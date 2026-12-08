@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Analytics - Restaurant System{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; background: #f5f5f5; min-height: 100vh;">
+    <h1 style="margin: 0 0 2rem 0;">📦 Inventory Analytics Dashboard</h1>
+    
+    <!-- Stats Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <div style="background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Critical Items</div>
+            <div style="font-size: 2.5rem; font-weight: 700;">3</div>
+            <div style="font-size: 0.85rem; margin-top: 0.5rem;">⚠️ Needs immediate attention</div>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Low Stock</div>
+            <div style="font-size: 2.5rem; font-weight: 700;">8</div>
+            <div style="font-size: 0.85rem; margin-top: 0.5rem;">📉 Below minimum level</div>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Good Stock</div>
+            <div style="font-size: 2.5rem; font-weight: 700;">45</div>
+            <div style="font-size: 0.85rem; margin-top: 0.5rem;">✅ Well stocked</div>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Total Value</div>
+            <div style="font-size: 2.5rem; font-weight: 700;">₹85,420</div>
+            <div style="font-size: 0.85rem; margin-top: 0.5rem;">💰 Current inventory</div>
+        </div>
+    </div>
+    
+    <!-- Charts Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem;">
+        <!-- Stock Levels Chart -->
+        <div style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+            <h3 style="margin: 0 0 1.5rem 0; font-size: 1.2rem; color: #333;">
+                <i class="fas fa-boxes"></i> Stock Levels (Top 10 Items)
+            </h3>
+            <div style="height: 350px; position: relative;">
+                <canvas id="stock-levels-chart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Status Distribution Chart -->
+        <div style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+            <h3 style="margin: 0 0 1.5rem 0; font-size: 1.2rem; color: #333;">
+                <i class="fas fa-chart-pie"></i> Stock Status Distribution
+            </h3>
+            <div style="height: 350px; position: relative;">
+                <canvas id="status-chart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Inventory Value Chart -->
+        <div style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+            <h3 style="margin: 0 0 1.5rem 0; font-size: 1.2rem; color: #333;">
+                <i class="fas fa-rupee-sign"></i> Top Items by Value
+            </h3>
+            <div style="height: 350px; position: relative;">
+                <canvas id="value-chart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Reorder Priority Chart -->
+        <div style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+            <h3 style="margin: 0 0 1.5rem 0; font-size: 1.2rem; color: #333;">
+                <i class="fas fa-exclamation-triangle"></i> Reorder Priority
+            </h3>
+            <div style="height: 350px; position: relative;">
+                <canvas id="reorder-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(createAllCharts, 500);
+});
+
+function createAllCharts() {
+    // Stock Levels Chart
+    new Chart(document.getElementById('stock-levels-chart'), {
+        type: 'bar',
+        data: {
+            labels: ['Tomatoes', 'Onions', 'Chicken', 'Rice', 'Oil', 'Flour', 'Milk', 'Eggs', 'Butter', 'Sugar'],
+            datasets: [{
+                label: 'Stock Level (%)',
+                data: [25, 35, 85, 92, 45, 15, 78, 88, 55, 10],
+                backgroundColor: function(context) {
+                    const value = context.parsed.y;
+                    return value < 30 ? '#E91E63' : value < 60 ? '#FF9800' : '#4CAF50';
+                },
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Stock: ' + context.parsed.y + '%';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Status Distribution Chart
+    new Chart(document.getElementById('status-chart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Good Stock', 'Low Stock', 'Critical'],
+            datasets: [{
+                data: [45, 8, 3],
+                backgroundColor: ['#4CAF50', '#FF9800', '#E91E63'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 15 }
+                }
+            }
+        }
+    });
+    
+    // Inventory Value Chart
+    new Chart(document.getElementById('value-chart'), {
+        type: 'bar',
+        data: {
+            labels: ['Chicken', 'Rice', 'Oil', 'Flour', 'Milk', 'Butter', 'Eggs', 'Sugar'],
+            datasets: [{
+                label: 'Value (₹)',
+                data: [15200, 12800, 9500, 8200, 7800, 6500, 5200, 4100],
+                backgroundColor: '#2196F3',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Reorder Priority Chart
+    new Chart(document.getElementById('reorder-chart'), {
+        type: 'bar',
+        data: {
+            labels: ['Sugar', 'Flour', 'Tomatoes', 'Onions', 'Oil'],
+            datasets: [{
+                label: 'Shortage (kg)',
+                data: [45, 38, 25, 22, 18],
+                backgroundColor: '#E91E63',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: { beginAtZero: true }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

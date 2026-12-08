@@ -1,0 +1,930 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Feedback - Restaurant System{% endblock %}
+
+{% block content %}
+<div class="feedback-form-container">
+    <div class="form-header">
+        <h1><i class="fas fa-comment-dots"></i> Share Your Experience</h1>
+        <p>Your feedback helps us improve our service and food quality</p>
+    </div>
+
+    <div class="feedback-form-card">
+        <form id="feedback-form">
+            <!-- Customer Information -->
+            <div class="form-section">
+                <h3><i class="fas fa-user"></i> Your Information (Optional)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-name">Name</label>
+                        <input type="text" id="customer-name" name="customer_name" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-phone">Phone Number</label>
+                        <input type="tel" id="customer-phone" name="customer_phone" placeholder="Your phone number">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-email">Email</label>
+                        <input type="email" id="customer-email" name="customer_email" placeholder="Your email address">
+                    </div>
+                    <div class="form-group">
+                        <label for="visit-date">Visit Date</label>
+                        <input type="date" id="visit-date" name="visit_date" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="table-number">Table Number</label>
+                        <select id="table-number" name="table_number">
+                            <option value="">Select table (if applicable)</option>
+                            {% for i in range(1, 21) %}
+                            <option value="{{ i }}">Table {{ i }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="staff-member">Staff Member</label>
+                        <input type="text" id="staff-member" name="staff_member" placeholder="Staff member who served you">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="anonymous" name="is_anonymous">
+                        Submit this feedback anonymously
+                    </label>
+                </div>
+            </div>
+
+            <!-- Overall Rating -->
+            <div class="form-section">
+                <h3><i class="fas fa-star"></i> Overall Experience *</h3>
+                <div class="rating-section">
+                    <label>How would you rate your overall experience?</label>
+                    <div class="star-rating-input" data-rating="overall_rating">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                    <div class="rating-label" id="overall-label">Click to rate</div>
+                    <input type="hidden" id="overall-rating" name="overall_rating" required>
+                </div>
+            </div>
+
+            <!-- Detailed Ratings -->
+            <div class="form-section">
+                <h3><i class="fas fa-chart-bar"></i> Detailed Ratings</h3>
+                
+                <div class="detailed-ratings">
+                    <div class="rating-item">
+                        <label>Food Quality</label>
+                        <div class="star-rating-input" data-rating="food_rating">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" id="food-rating" name="food_rating">
+                    </div>
+                    
+                    <div class="rating-item">
+                        <label>Service Quality</label>
+                        <div class="star-rating-input" data-rating="service_rating">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" id="service-rating" name="service_rating">
+                    </div>
+                    
+                    <div class="rating-item">
+                        <label>Ambiance</label>
+                        <div class="star-rating-input" data-rating="ambiance_rating">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" id="ambiance-rating" name="ambiance_rating">
+                    </div>
+                    
+                    <div class="rating-item">
+                        <label>Value for Money</label>
+                        <div class="star-rating-input" data-rating="value_rating">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" id="value-rating" name="value_rating">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Category -->
+            <div class="form-section">
+                <h3><i class="fas fa-tags"></i> Feedback Category</h3>
+                <div class="form-group">
+                    <label for="feedback-category">What is your feedback primarily about?</label>
+                    <select id="feedback-category" name="category_id">
+                        <option value="">Select a category</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.category_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Comments -->
+            <div class="form-section">
+                <h3><i class="fas fa-comment"></i> Your Comments</h3>
+                <div class="form-group">
+                    <label for="feedback-text">Tell us about your experience</label>
+                    <textarea id="feedback-text" name="feedback_text" rows="5" 
+                              placeholder="Please share your thoughts about the food, service, ambiance, or any other aspect of your visit..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="suggestions">Suggestions for Improvement</label>
+                    <textarea id="suggestions" name="suggestions" rows="3" 
+                              placeholder="How can we improve? Any suggestions are welcome..."></textarea>
+                </div>
+            </div>
+
+            <!-- Additional Questions -->
+            <div class="form-section">
+                <h3><i class="fas fa-question-circle"></i> Additional Questions</h3>
+                
+                <div class="form-group">
+                    <label>Would you recommend us to others?</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="would_recommend" value="1">
+                            <span class="radio-custom"></span>
+                            Yes, definitely
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="would_recommend" value="0">
+                            <span class="radio-custom"></span>
+                            No, probably not
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="visit-frequency">How often do you visit us?</label>
+                    <select id="visit-frequency" name="visit_frequency">
+                        <option value="first_time">First time</option>
+                        <option value="rarely">Rarely (few times a year)</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="daily">Daily</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-large">
+                    <i class="fas fa-paper-plane"></i>
+                    Submit Feedback
+                </button>
+                <p class="privacy-note">
+                    <i class="fas fa-shield-alt"></i>
+                    Your feedback is valuable to us and will be kept confidential.
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div id="success-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-body text-center">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Thank You!</h3>
+            <p>Your feedback has been submitted successfully. We appreciate you taking the time to share your experience with us.</p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="window.close()">Close</button>
+                <button class="btn btn-secondary" onclick="resetForm()">Submit Another</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeFeedbackForm();
+    setupEventListeners();
+    setDefaultDate();
+});
+
+function initializeFeedbackForm() {
+    // Initialize star ratings
+    document.querySelectorAll('.star-rating-input').forEach(ratingGroup => {
+        const stars = ratingGroup.querySelectorAll('.star');
+        const ratingName = ratingGroup.dataset.rating;
+        const hiddenInput = document.getElementById(ratingName.replace('_', '-'));
+        
+        stars.forEach((star, index) => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.dataset.value);
+                
+                // Update hidden input
+                if (hiddenInput) {
+                    hiddenInput.value = rating;
+                }
+                
+                // Update visual stars
+                stars.forEach((s, i) => {
+                    if (i < rating) {
+                        s.classList.add('filled');
+                    } else {
+                        s.classList.remove('filled');
+                    }
+                });
+                
+                // Update rating label for overall rating
+                if (ratingName === 'overall_rating') {
+                    updateRatingLabel(rating);
+                }
+            });
+            
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.dataset.value);
+                stars.forEach((s, i) => {
+                    if (i < rating) {
+                        s.classList.add('hover');
+                    } else {
+                        s.classList.remove('hover');
+                    }
+                });
+            });
+        });
+        
+        ratingGroup.addEventListener('mouseleave', function() {
+            stars.forEach(s => s.classList.remove('hover'));
+        });
+    });
+}
+
+function setupEventListeners() {
+    // Form submission
+    document.getElementById('feedback-form').addEventListener('submit', handleSubmit);
+    
+    // Anonymous checkbox
+    document.getElementById('anonymous').addEventListener('change', function() {
+        const customerFields = ['customer-name', 'customer-phone', 'customer-email'];
+        customerFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (this.checked) {
+                field.disabled = true;
+                field.value = '';
+            } else {
+                field.disabled = false;
+            }
+        });
+    });
+}
+
+function setDefaultDate() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('visit-date').value = today;
+}
+
+function updateRatingLabel(rating) {
+    const labels = {
+        1: 'Very Poor',
+        2: 'Poor',
+        3: 'Average',
+        4: 'Good',
+        5: 'Excellent'
+    };
+    
+    const label = document.getElementById('overall-label');
+    if (label) {
+        label.textContent = labels[rating] || 'Click to rate';
+        label.className = 'rating-label rating-' + rating;
+    }
+}
+
+async function handleSubmit(e) {
+    e.preventDefault();
+    
+    // Validate required fields
+    const overallRating = document.getElementById('overall-rating').value;
+    if (!overallRating) {
+        showNotification('Please provide an overall rating', 'warning');
+        return;
+    }
+    
+    // Collect form data
+    const formData = new FormData(e.target);
+    const feedbackData = {};
+    
+    // Convert FormData to object
+    for (let [key, value] of formData.entries()) {
+        if (value !== '') {
+            if (key.includes('rating') || key === 'table_number') {
+                feedbackData[key] = parseInt(value) || null;
+            } else if (key === 'would_recommend') {
+                feedbackData[key] = value === '1';
+            } else if (key === 'is_anonymous') {
+                feedbackData[key] = true;
+            } else {
+                feedbackData[key] = value;
+            }
+        }
+    }
+    
+    // Handle anonymous submission
+    if (document.getElementById('anonymous').checked) {
+        feedbackData.is_anonymous = true;
+        feedbackData.customer_name = '';
+        feedbackData.customer_phone = '';
+        feedbackData.customer_email = '';
+    }
+    
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+    submitBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/api/feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(feedbackData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showSuccessModal();
+        } else {
+            showNotification('Error submitting feedback: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error submitting feedback: ' + error.message, 'error');
+    } finally {
+        // Restore button state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+}
+
+function showSuccessModal() {
+    document.getElementById('success-modal').style.display = 'block';
+}
+
+function resetForm() {
+    document.getElementById('feedback-form').reset();
+    
+    // Reset star ratings
+    document.querySelectorAll('.star').forEach(star => {
+        star.classList.remove('filled');
+    });
+    
+    // Reset hidden inputs
+    document.querySelectorAll('input[type="hidden"]').forEach(input => {
+        input.value = '';
+    });
+    
+    // Reset rating label
+    const label = document.getElementById('overall-label');
+    if (label) {
+        label.textContent = 'Click to rate';
+        label.className = 'rating-label';
+    }
+    
+    // Set default date
+    setDefaultDate();
+    
+    // Hide modal
+    document.getElementById('success-modal').style.display = 'none';
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <span class="notification-message">${message}</span>
+            <button class="notification-close">&times;</button>
+        </div>
+    `;
+
+    // Add to page
+    document.body.appendChild(notification);
+
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 5000);
+
+    // Close button handler
+    notification.querySelector('.notification-close').addEventListener('click', () => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    });
+}
+</script>
+
+<style>
+/* Feedback Form Styles */
+.feedback-form-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    padding: 3rem 2rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.form-header h1 {
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.form-header p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+.feedback-form-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 3rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.form-section {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.form-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 2rem;
+}
+
+.form-section h3 {
+    color: #333;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.form-section h3 i {
+    color: #667eea;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    color: #333;
+    font-size: 1rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 12px;
+    font-size: 1rem;
+    background: white;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-group input:disabled {
+    background: #f5f5f5;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: #333;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+/* Star Rating Styles */
+.rating-section {
+    text-align: center;
+    padding: 2rem;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 15px;
+    border: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.rating-section label {
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.star-rating-input {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.star {
+    font-size: 2.5rem;
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+}
+
+.star:hover,
+.star.hover {
+    color: #ffc107;
+    transform: scale(1.1);
+}
+
+.star.filled {
+    color: #ffc107;
+}
+
+.rating-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #666;
+    transition: all 0.3s ease;
+}
+
+.rating-label.rating-1 { color: #f44336; }
+.rating-label.rating-2 { color: #ff9800; }
+.rating-label.rating-3 { color: #ffc107; }
+.rating-label.rating-4 { color: #4caf50; }
+.rating-label.rating-5 { color: #2196f3; }
+
+/* Detailed Ratings */
+.detailed-ratings {
+    display: grid;
+    gap: 2rem;
+}
+
+.rating-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.rating-item label {
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+    min-width: 150px;
+}
+
+.rating-item .star-rating-input {
+    margin: 0;
+}
+
+.rating-item .star {
+    font-size: 1.8rem;
+}
+
+/* Radio Group */
+.radio-group {
+    display: flex;
+    gap: 2rem;
+    margin-top: 0.75rem;
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: #333;
+}
+
+.radio-label input[type="radio"] {
+    width: auto;
+    margin: 0;
+}
+
+.radio-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #667eea;
+    border-radius: 50%;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.radio-label input[type="radio"]:checked + .radio-custom::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    background: #667eea;
+    border-radius: 50%;
+}
+
+/* Form Actions */
+.form-actions {
+    text-align: center;
+    padding-top: 2rem;
+}
+
+.btn-large {
+    padding: 1.5rem 3rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    border-radius: 15px;
+    margin-bottom: 1.5rem;
+}
+
+.privacy-note {
+    color: #666;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.privacy-note i {
+    color: #4caf50;
+}
+
+/* Success Modal */
+.modal {
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-body {
+    padding: 3rem;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.success-icon {
+    font-size: 4rem;
+    color: #4caf50;
+    margin-bottom: 1.5rem;
+}
+
+.modal-body h3 {
+    color: #333;
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.modal-body p {
+    color: #666;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+/* Notification Styles */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 3000;
+    max-width: 400px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: slideInRight 0.3s ease;
+}
+
+.notification-success {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.notification-error {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+    color: white;
+}
+
+.notification-warning {
+    background: linear-gradient(135deg, #FF9800, #F57C00);
+    color: white;
+}
+
+.notification-info {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+    color: white;
+}
+
+.notification-content {
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-left: 1rem;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .feedback-form-container {
+        padding: 1rem;
+    }
+    
+    .form-header {
+        padding: 2rem 1rem;
+    }
+    
+    .form-header h1 {
+        font-size: 2rem;
+    }
+    
+    .feedback-form-card {
+        padding: 2rem;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .star {
+        font-size: 2rem;
+    }
+    
+    .rating-item {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .rating-item label {
+        min-width: auto;
+    }
+    
+    .radio-group {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .modal-actions {
+        flex-direction: column;
+    }
+    
+    .btn-large {
+        padding: 1.25rem 2rem;
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .star-rating-input {
+        gap: 0.25rem;
+    }
+    
+    .star {
+        font-size: 1.8rem;
+    }
+    
+    .rating-item .star {
+        font-size: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,985 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Restaurant Billing System{% endblock %}
+
+{% block content %}
+<div class="analytics-dashboard">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-chart-bar"></i> Business Analytics</h1>
+        <div class="analytics-controls">
+            <select id="analytics-period">
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="90">Last 90 Days</option>
+            </select>
+            <button class="btn btn-primary" id="export-report">
+                <i class="fas fa-download"></i> Export Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Key Metrics Overview -->
+    <div class="metrics-overview">
+        <div class="metric-card revenue">
+            <div class="metric-header">
+                <h3>Total Revenue</h3>
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <div class="metric-value" id="total-revenue">₹0</div>
+            <div class="metric-trend" id="revenue-trend">+0%</div>
+        </div>
+
+        <div class="metric-card orders">
+            <div class="metric-header">
+                <h3>Total Orders</h3>
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="metric-value" id="total-orders">0</div>
+            <div class="metric-trend" id="orders-trend">+0%</div>
+        </div>
+
+        <div class="metric-card profit">
+            <div class="metric-header">
+                <h3>Profit Margin</h3>
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="metric-value" id="profit-margin">0%</div>
+            <div class="metric-trend" id="profit-trend">+0%</div>
+        </div>
+
+        <div class="metric-card customers">
+            <div class="metric-header">
+                <h3>Active Customers</h3>
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="metric-value" id="active-customers">0</div>
+            <div class="metric-trend" id="customers-trend">+0%</div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-grid">
+        <!-- Sales Trend Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3><i class="fas fa-chart-area"></i> Sales Trend</h3>
+                <div class="chart-controls">
+                    <button class="chart-btn active" data-chart="revenue">Revenue</button>
+                    <button class="chart-btn" data-chart="orders">Orders</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="sales-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Selling Items -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3><i class="fas fa-star"></i> Top Selling Items</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="top-items-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Peak Hours Analysis -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3><i class="fas fa-clock"></i> Peak Hours</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="peak-hours-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Category Performance -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3><i class="fas fa-pie-chart"></i> Category Performance</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="category-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Analytics Tables -->
+    <div class="analytics-tables">
+        <!-- Top Items Table -->
+        <div class="table-card">
+            <div class="table-header">
+                <h3><i class="fas fa-trophy"></i> Top Performing Items</h3>
+                <div class="table-controls">
+                    <input type="text" placeholder="Search items..." id="items-search">
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="analytics-table" id="top-items-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Quantity Sold</th>
+                            <th>Revenue</th>
+                            <th>Profit</th>
+                            <th>Margin %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customer Analytics Table -->
+        <div class="table-card">
+            <div class="table-header">
+                <h3><i class="fas fa-users"></i> Customer Insights</h3>
+                <div class="table-controls">
+                    <select id="customer-segment">
+                        <option value="">All Segments</option>
+                        <option value="VIP">VIP</option>
+                        <option value="Regular">Regular</option>
+                        <option value="Occasional">Occasional</option>
+                        <option value="New">New</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="analytics-table" id="customer-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Segment</th>
+                            <th>Total Orders</th>
+                            <th>Total Spent</th>
+                            <th>Avg Order Value</th>
+                            <th>Last Visit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business Insights -->
+    <div class="insights-section">
+        <div class="insights-card">
+            <div class="insights-header">
+                <h3><i class="fas fa-lightbulb"></i> Business Insights</h3>
+            </div>
+            <div class="insights-content" id="business-insights">
+                <!-- Dynamic insights -->
+            </div>
+        </div>
+
+        <div class="recommendations-card">
+            <div class="recommendations-header">
+                <h3><i class="fas fa-bullhorn"></i> Recommendations</h3>
+            </div>
+            <div class="recommendations-content" id="recommendations">
+                <!-- Dynamic recommendations -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let analyticsData = {};
+let currentCharts = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeAnalytics();
+    setupEventListeners();
+});
+
+function initializeAnalytics() {
+    loadAnalyticsData();
+}
+
+function setupEventListeners() {
+    // Period selector
+    document.getElementById('analytics-period').addEventListener('change', function() {
+        loadAnalyticsData();
+    });
+
+    // Chart controls
+    document.querySelectorAll('.chart-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            updateSalesTrendChart(this.dataset.chart);
+        });
+    });
+
+    // Export report
+    document.getElementById('export-report').addEventListener('click', exportReport);
+
+    // Search functionality
+    document.getElementById('items-search').addEventListener('input', filterItemsTable);
+    document.getElementById('customer-segment').addEventListener('change', filterCustomerTable);
+}
+
+function loadAnalyticsData() {
+    const period = document.getElementById('analytics-period').value;
+    
+    // Show loading state
+    showLoadingState();
+    
+    // Simulate API calls - replace with actual API endpoints
+    Promise.all([
+        loadSalesData(period),
+        loadTopItems(period),
+        loadCustomerData(period),
+        loadBusinessInsights(period)
+    ]).then(() => {
+        updateDashboard();
+        hideLoadingState();
+    }).catch(error => {
+        console.error('Error loading analytics data:', error);
+        hideLoadingState();
+    });
+}
+
+function loadSalesData(period) {
+    // Simulate sales data
+    return new Promise(resolve => {
+        setTimeout(() => {
+            analyticsData.sales = {
+                totalRevenue: 125450,
+                totalOrders: 342,
+                profitMargin: 42.5,
+                activeCustomers: 156,
+                trends: {
+                    revenue: 12.5,
+                    orders: 8.3,
+                    profit: 5.2,
+                    customers: 15.7
+                },
+                dailyData: generateDailySalesData(period)
+            };
+            resolve();
+        }, 500);
+    });
+}
+
+function loadTopItems(period) {
+    return new Promise(resolve => {
+        setTimeout(() => {
+            analyticsData.topItems = [
+                { rank: 1, name: 'Chicken Biryani', category: 'Main Course', quantity: 145, revenue: 50630, profit: 25315, margin: 50.0 },
+                { rank: 2, name: 'Margherita Pizza', category: 'Main Course', quantity: 128, revenue: 38272, profit: 19136, margin: 50.0 },
+                { rank: 3, name: 'Paneer Butter Masala', category: 'Main Course', quantity: 112, revenue: 31248, profit: 15624, margin: 50.0 },
+                { rank: 4, name: 'Fish and Chips', category: 'Main Course', quantity: 98, revenue: 39102, profit: 19551, margin: 50.0 },
+                { rank: 5, name: 'Caesar Salad', category: 'Appetizer', quantity: 87, revenue: 17313, profit: 8656, margin: 50.0 }
+            ];
+            resolve();
+        }, 300);
+    });
+}
+
+function loadCustomerData(period) {
+    return new Promise(resolve => {
+        setTimeout(() => {
+            analyticsData.customers = [
+                { phone: '+91 98765 43210', segment: 'VIP', orders: 25, spent: 8750, avgOrder: 350, lastVisit: '2024-01-20' },
+                { phone: '+91 87654 32109', segment: 'Regular', orders: 18, spent: 5400, avgOrder: 300, lastVisit: '2024-01-19' },
+                { phone: '+91 76543 21098', segment: 'Regular', orders: 15, spent: 4200, avgOrder: 280, lastVisit: '2024-01-18' },
+                { phone: '+91 65432 10987', segment: 'Occasional', orders: 8, spent: 2400, avgOrder: 300, lastVisit: '2024-01-15' },
+                { phone: '+91 54321 09876', segment: 'New', orders: 3, spent: 900, avgOrder: 300, lastVisit: '2024-01-22' }
+            ];
+            resolve();
+        }, 400);
+    });
+}
+
+function loadBusinessInsights(period) {
+    return new Promise(resolve => {
+        setTimeout(() => {
+            analyticsData.insights = [
+                {
+                    type: 'positive',
+                    title: 'Strong Weekend Performance',
+                    description: 'Weekend sales are 35% higher than weekdays, indicating strong leisure dining demand.'
+                },
+                {
+                    type: 'warning',
+                    title: 'Lunch Hour Opportunity',
+                    description: 'Lunch hours (12-2 PM) show lower than expected traffic. Consider lunch specials.'
+                },
+                {
+                    type: 'info',
+                    title: 'Customer Retention',
+                    description: '68% of customers return within 30 days, showing good customer satisfaction.'
+                }
+            ];
+            
+            analyticsData.recommendations = [
+                {
+                    priority: 'high',
+                    title: 'Promote High-Margin Items',
+                    description: 'Focus marketing on items with >60% profit margin to increase overall profitability.'
+                },
+                {
+                    priority: 'medium',
+                    title: 'Lunch Time Promotions',
+                    description: 'Introduce lunch combo deals to increase midday traffic and revenue.'
+                },
+                {
+                    priority: 'low',
+                    title: 'Customer Loyalty Program',
+                    description: 'Implement a loyalty program to increase repeat visits from occasional customers.'
+                }
+            ];
+            resolve();
+        }, 200);
+    });
+}
+
+function updateDashboard() {
+    updateMetrics();
+    updateCharts();
+    updateTables();
+    updateInsights();
+}
+
+function updateMetrics() {
+    const sales = analyticsData.sales;
+    
+    document.getElementById('total-revenue').textContent = `₹${sales.totalRevenue.toLocaleString()}`;
+    document.getElementById('total-orders').textContent = sales.totalOrders.toLocaleString();
+    document.getElementById('profit-margin').textContent = `${sales.profitMargin}%`;
+    document.getElementById('active-customers').textContent = sales.activeCustomers.toLocaleString();
+    
+    // Update trends
+    updateTrend('revenue-trend', sales.trends.revenue);
+    updateTrend('orders-trend', sales.trends.orders);
+    updateTrend('profit-trend', sales.trends.profit);
+    updateTrend('customers-trend', sales.trends.customers);
+}
+
+function updateTrend(elementId, value) {
+    const element = document.getElementById(elementId);
+    const isPositive = value > 0;
+    element.textContent = `${isPositive ? '+' : ''}${value}%`;
+    element.className = `metric-trend ${isPositive ? 'positive' : 'negative'}`;
+}
+
+function updateCharts() {
+    updateSalesTrendChart('revenue');
+    updateTopItemsChart();
+    updatePeakHoursChart();
+    updateCategoryChart();
+}
+
+function updateSalesTrendChart(type) {
+    const ctx = document.getElementById('sales-trend-chart').getContext('2d');
+    
+    if (currentCharts.salesTrend) {
+        currentCharts.salesTrend.destroy();
+    }
+    
+    const data = analyticsData.sales.dailyData;
+    const labels = data.map(d => d.date);
+    const values = data.map(d => type === 'revenue' ? d.revenue : d.orders);
+    
+    currentCharts.salesTrend = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: type === 'revenue' ? 'Revenue (₹)' : 'Orders',
+                data: values,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return type === 'revenue' ? '₹' + value.toLocaleString() : value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateTopItemsChart() {
+    const ctx = document.getElementById('top-items-chart').getContext('2d');
+    
+    if (currentCharts.topItems) {
+        currentCharts.topItems.destroy();
+    }
+    
+    const topItems = analyticsData.topItems.slice(0, 5);
+    
+    currentCharts.topItems = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: topItems.map(item => item.name),
+            datasets: [{
+                label: 'Quantity Sold',
+                data: topItems.map(item => item.quantity),
+                backgroundColor: [
+                    '#4CAF50',
+                    '#2196F3',
+                    '#FF9800',
+                    '#9C27B0',
+                    '#F44336'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function updatePeakHoursChart() {
+    const ctx = document.getElementById('peak-hours-chart').getContext('2d');
+    
+    if (currentCharts.peakHours) {
+        currentCharts.peakHours.destroy();
+    }
+    
+    // Simulate peak hours data
+    const peakHoursData = [
+        { hour: '11:00', orders: 15 },
+        { hour: '12:00', orders: 32 },
+        { hour: '13:00', orders: 28 },
+        { hour: '18:00', orders: 25 },
+        { hour: '19:00', orders: 38 },
+        { hour: '20:00', orders: 35 },
+        { hour: '21:00', orders: 22 }
+    ];
+    
+    currentCharts.peakHours = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: peakHoursData.map(d => d.hour),
+            datasets: [{
+                label: 'Orders',
+                data: peakHoursData.map(d => d.orders),
+                backgroundColor: '#FF9800'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function updateCategoryChart() {
+    const ctx = document.getElementById('category-chart').getContext('2d');
+    
+    if (currentCharts.category) {
+        currentCharts.category.destroy();
+    }
+    
+    // Simulate category data
+    const categoryData = [
+        { category: 'Main Course', revenue: 75000 },
+        { category: 'Appetizer', revenue: 25000 },
+        { category: 'Dessert', revenue: 15000 },
+        { category: 'Beverage', revenue: 10450 }
+    ];
+    
+    currentCharts.category = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: categoryData.map(d => d.category),
+            datasets: [{
+                data: categoryData.map(d => d.revenue),
+                backgroundColor: [
+                    '#4CAF50',
+                    '#2196F3',
+                    '#FF9800',
+                    '#9C27B0'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right'
+                }
+            }
+        }
+    });
+}
+
+function updateTables() {
+    updateTopItemsTable();
+    updateCustomerTable();
+}
+
+function updateTopItemsTable() {
+    const tbody = document.querySelector('#top-items-table tbody');
+    tbody.innerHTML = analyticsData.topItems.map(item => `
+        <tr>
+            <td>${item.rank}</td>
+            <td>${item.name}</td>
+            <td>${item.category}</td>
+            <td>${item.quantity}</td>
+            <td>₹${item.revenue.toLocaleString()}</td>
+            <td>₹${item.profit.toLocaleString()}</td>
+            <td>${item.margin}%</td>
+        </tr>
+    `).join('');
+}
+
+function updateCustomerTable() {
+    const tbody = document.querySelector('#customer-table tbody');
+    tbody.innerHTML = analyticsData.customers.map(customer => `
+        <tr>
+            <td>${customer.phone}</td>
+            <td><span class="segment ${customer.segment.toLowerCase()}">${customer.segment}</span></td>
+            <td>${customer.orders}</td>
+            <td>₹${customer.spent.toLocaleString()}</td>
+            <td>₹${customer.avgOrder}</td>
+            <td>${new Date(customer.lastVisit).toLocaleDateString()}</td>
+        </tr>
+    `).join('');
+}
+
+function updateInsights() {
+    const insightsContainer = document.getElementById('business-insights');
+    insightsContainer.innerHTML = analyticsData.insights.map(insight => `
+        <div class="insight-item ${insight.type}">
+            <div class="insight-icon">
+                <i class="fas ${getInsightIcon(insight.type)}"></i>
+            </div>
+            <div class="insight-content">
+                <h4>${insight.title}</h4>
+                <p>${insight.description}</p>
+            </div>
+        </div>
+    `).join('');
+    
+    const recommendationsContainer = document.getElementById('recommendations');
+    recommendationsContainer.innerHTML = analyticsData.recommendations.map(rec => `
+        <div class="recommendation-item ${rec.priority}">
+            <div class="recommendation-priority">
+                <span class="priority-badge ${rec.priority}">${rec.priority.toUpperCase()}</span>
+            </div>
+            <div class="recommendation-content">
+                <h4>${rec.title}</h4>
+                <p>${rec.description}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+function getInsightIcon(type) {
+    const icons = {
+        positive: 'fa-thumbs-up',
+        warning: 'fa-exclamation-triangle',
+        info: 'fa-info-circle'
+    };
+    return icons[type] || 'fa-info-circle';
+}
+
+function generateDailySalesData(period) {
+    const data = [];
+    const today = new Date();
+    
+    for (let i = period - 1; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        
+        // Simulate realistic sales data
+        const baseRevenue = 3000 + Math.random() * 2000;
+        const weekendMultiplier = date.getDay() === 0 || date.getDay() === 6 ? 1.3 : 1;
+        
+        data.push({
+            date: date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }),
+            revenue: Math.round(baseRevenue * weekendMultiplier),
+            orders: Math.round((baseRevenue * weekendMultiplier) / 350) // Avg order value ~350
+        });
+    }
+    
+    return data;
+}
+
+function showLoadingState() {
+    // Add loading indicators
+    document.querySelectorAll('.metric-value').forEach(el => {
+        el.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    });
+}
+
+function hideLoadingState() {
+    // Remove loading indicators - handled by updateMetrics()
+}
+
+function filterItemsTable() {
+    const searchTerm = document.getElementById('items-search').value.toLowerCase();
+    const rows = document.querySelectorAll('#top-items-table tbody tr');
+    
+    rows.forEach(row => {
+        const itemName = row.cells[1].textContent.toLowerCase();
+        const category = row.cells[2].textContent.toLowerCase();
+        
+        if (itemName.includes(searchTerm) || category.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function filterCustomerTable() {
+    const selectedSegment = document.getElementById('customer-segment').value;
+    const rows = document.querySelectorAll('#customer-table tbody tr');
+    
+    rows.forEach(row => {
+        const segment = row.cells[1].textContent.trim();
+        
+        if (!selectedSegment || segment === selectedSegment) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function exportReport() {
+    // Simulate report export
+    const reportData = {
+        period: document.getElementById('analytics-period').value,
+        generated: new Date().toISOString(),
+        metrics: analyticsData.sales,
+        topItems: analyticsData.topItems,
+        customers: analyticsData.customers,
+        insights: analyticsData.insights
+    };
+    
+    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analytics-report-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    // Show success message
+    alert('Analytics report exported successfully!');
+}
+</script>
+
+<style>
+/* Analytics-specific styles */
+.analytics-dashboard {
+    padding: 2rem 0;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.analytics-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.metrics-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.metric-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.metric-header h3 {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0;
+}
+
+.metric-header i {
+    font-size: 1.5rem;
+    opacity: 0.7;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.metric-trend {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.metric-trend.positive { color: #4CAF50; }
+.metric-trend.negative { color: #f44336; }
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.chart-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.chart-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chart-btn {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.chart-btn.active {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.chart-container {
+    padding: 1.5rem;
+    height: 300px;
+}
+
+.analytics-tables {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.table-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.table-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table-controls {
+    display: flex;
+    gap: 1rem;
+}
+
+.table-controls input,
+.table-controls select {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.analytics-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.analytics-table th,
+.analytics-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.analytics-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+.segment {
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.segment.vip { background: #e8f5e8; color: #2e7d32; }
+.segment.regular { background: #e3f2fd; color: #1565c0; }
+.segment.occasional { background: #fff3e0; color: #ef6c00; }
+.segment.new { background: #fce4ec; color: #c2185b; }
+
+.insights-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.insights-card,
+.recommendations-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.insights-header,
+.recommendations-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #eee;
+}
+
+.insights-content,
+.recommendations-content {
+    padding: 1.5rem;
+}
+
+.insight-item,
+.recommendation-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.insight-item.positive { border-left-color: #4CAF50; background: #f1f8e9; }
+.insight-item.warning { border-left-color: #FF9800; background: #fff8e1; }
+.insight-item.info { border-left-color: #2196F3; background: #e3f2fd; }
+
+.recommendation-item.high { border-left-color: #f44336; background: #ffebee; }
+.recommendation-item.medium { border-left-color: #FF9800; background: #fff8e1; }
+.recommendation-item.low { border-left-color: #4CAF50; background: #f1f8e9; }
+
+.insight-icon,
+.recommendation-priority {
+    flex-shrink: 0;
+}
+
+.priority-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: white;
+}
+
+.priority-badge.high { background: #f44336; }
+.priority-badge.medium { background: #FF9800; }
+.priority-badge.low { background: #4CAF50; }
+
+.insight-content h4,
+.recommendation-content h4 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+}
+
+.insight-content p,
+.recommendation-content p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .insights-section {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+</style>
+{% endblock %}

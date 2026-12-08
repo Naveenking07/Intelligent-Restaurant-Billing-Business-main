@@ -1,0 +1,307 @@
+<!-- Billing Analytics Section - Include this in billing.html -->
+<div class="analytics-section" style="margin-top: 2rem; padding: 2rem; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+    <div class="analytics-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #f0f0f0;">
+        <div>
+            <h2 style="margin: 0; font-size: 1.5rem; color: #333;"><i class="fas fa-chart-bar"></i> Billing Analytics</h2>
+            <p style="margin: 0.5rem 0 0 0; color: #666;">Real-time billing insights and trends</p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <select id="billing-period" style="padding: 0.5rem 1rem; border: 2px solid #ddd; border-radius: 8px; font-size: 0.9rem;">
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Total Sales</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="billing-total-sales">₹0</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Orders Today</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="billing-orders-count">0</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Avg Order Value</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="billing-avg-order">₹0</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Peak Hour</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="billing-peak-hour">--</div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+        <!-- Payment Methods Chart -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-credit-card"></i> Payment Methods</h3>
+            <div style="height: 300px;">
+                <canvas id="billing-payment-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Hourly Sales Chart -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-clock"></i> Hourly Sales Pattern</h3>
+            <div style="height: 300px;">
+                <canvas id="billing-hourly-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Items Chart -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-star"></i> Top Selling Items</h3>
+            <div style="height: 300px;">
+                <canvas id="billing-top-items-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Category Distribution Chart -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-chart-pie"></i> Category Distribution</h3>
+            <div style="height: 300px;">
+                <canvas id="billing-category-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Billing Analytics JavaScript
+let billingCharts = {};
+
+function initBillingAnalytics() {
+    loadBillingAnalytics();
+    
+    document.getElementById('billing-period').addEventListener('change', loadBillingAnalytics);
+}
+
+async function loadBillingAnalytics() {
+    const period = document.getElementById('billing-period').value;
+    
+    try {
+        // Load sales data
+        const salesResp = await fetch(`/api/reports/sales?period=${period}`);
+        const salesData = await salesResp.json();
+        
+        if (salesData.success) {
+            // Update stats
+            document.getElementById('billing-total-sales').textContent = 
+                '₹' + (salesData.summary.total_revenue || 0).toFixed(2);
+            document.getElementById('billing-orders-count').textContent = 
+                salesData.summary.total_orders || 0;
+            document.getElementById('billing-avg-order').textContent = 
+                '₹' + (salesData.summary.avg_order_value || 0).toFixed(2);
+            
+            // Calculate peak hour
+            const hourCounts = {};
+            salesData.data.forEach(order => {
+                const hour = new Date(order.date).getHours();
+                hourCounts[hour] = (hourCounts[hour] || 0) + 1;
+            });
+            const peakHour = Object.keys(hourCounts).reduce((a, b) => 
+                hourCounts[a] > hourCounts[b] ? a : b, 0);
+            document.getElementById('billing-peak-hour').textContent = 
+                peakHour + ':00';
+            
+            // Update charts
+            updateBillingPaymentChart(salesData.data);
+            updateBillingHourlyChart(salesData.data);
+        }
+        
+        // Load top items
+        const itemsResp = await fetch('/api/reports/chart_data?type=items');
+        const itemsData = await itemsResp.json();
+        if (itemsData.success) {
+            updateBillingTopItemsChart(itemsData.data);
+        }
+        
+        // Load category data
+        const categoryResp = await fetch('/api/reports/financial?period=' + period);
+        const categoryData = await categoryResp.json();
+        if (categoryData.success) {
+            updateBillingCategoryChart(categoryData.data);
+        }
+        
+    } catch (error) {
+        console.error('Error loading billing analytics:', error);
+    }
+}
+
+function updateBillingPaymentChart(salesData) {
+    const ctx = document.getElementById('billing-payment-chart');
+    if (!ctx) return;
+    
+    if (billingCharts.payment) {
+        billingCharts.payment.destroy();
+    }
+    
+    // Aggregate by payment method
+    const methods = {};
+    salesData.forEach(order => {
+        const method = order.payment_method || 'Cash';
+        methods[method] = (methods[method] || 0) + parseFloat(order.total_amount);
+    });
+    
+    billingCharts.payment = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(methods),
+            datasets: [{
+                data: Object.values(methods),
+                backgroundColor: ['#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#E91E63'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ₹' + context.parsed.toFixed(2);
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateBillingHourlyChart(salesData) {
+    const ctx = document.getElementById('billing-hourly-chart');
+    if (!ctx) return;
+    
+    if (billingCharts.hourly) {
+        billingCharts.hourly.destroy();
+    }
+    
+    // Aggregate by hour
+    const hours = Array(24).fill(0);
+    salesData.forEach(order => {
+        const hour = new Date(order.date).getHours();
+        hours[hour] += parseFloat(order.total_amount);
+    });
+    
+    // Filter to business hours (9 AM - 11 PM)
+    const businessHours = hours.slice(9, 23);
+    const labels = Array.from({length: 14}, (_, i) => (i + 9) + ':00');
+    
+    billingCharts.hourly = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Sales (₹)',
+                data: businessHours,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateBillingTopItemsChart(itemsData) {
+    const ctx = document.getElementById('billing-top-items-chart');
+    if (!ctx) return;
+    
+    if (billingCharts.topItems) {
+        billingCharts.topItems.destroy();
+    }
+    
+    const topItems = itemsData.slice(0, 5);
+    
+    billingCharts.topItems = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: topItems.map(item => item.name),
+            datasets: [{
+                label: 'Quantity Sold',
+                data: topItems.map(item => item.quantity),
+                backgroundColor: '#4CAF50',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
+
+function updateBillingCategoryChart(categoryData) {
+    const ctx = document.getElementById('billing-category-chart');
+    if (!ctx) return;
+    
+    if (billingCharts.category) {
+        billingCharts.category.destroy();
+    }
+    
+    billingCharts.category = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: categoryData.map(cat => cat.category),
+            datasets: [{
+                data: categoryData.map(cat => cat.revenue),
+                backgroundColor: ['#667eea', '#4CAF50', '#FF9800', '#E91E63', '#2196F3', '#9C27B0'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ₹' + context.parsed.toFixed(2);
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Initialize when page loads
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBillingAnalytics);
+} else {
+    initBillingAnalytics();
+}
+</script>

@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Restaurant Billing System{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-tachometer-alt"></i> Business Dashboard</h1>
+        <div class="date-time">
+            <span id="current-date-time"></span>
+        </div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <div class="metric-content">
+                <h3>Today's Sales</h3>
+                <div class="metric-value" id="today-sales">₹0</div>
+                <div class="metric-change positive">+12.5%</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="metric-content">
+                <h3>Orders Today</h3>
+                <div class="metric-value" id="today-orders">0</div>
+                <div class="metric-change positive">+8.3%</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="metric-content">
+                <h3>Avg Order Value</h3>
+                <div class="metric-value" id="avg-order-value">₹0</div>
+                <div class="metric-change negative">-2.1%</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="metric-content">
+                <h3>Active Customers</h3>
+                <div class="metric-value" id="active-customers">0</div>
+                <div class="metric-change positive">+15.7%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Analytics -->
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-area"></i> Sales Trend</h3>
+                <div class="card-actions">
+                    <select id="sales-period">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card-content">
+                <canvas id="sales-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3><i class="fas fa-star"></i> Top Selling Items</h3>
+            </div>
+            <div class="card-content">
+                <div class="top-items-list" id="top-items">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3><i class="fas fa-clock"></i> Peak Hours</h3>
+            </div>
+            <div class="card-content">
+                <canvas id="peak-hours-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Inventory Alerts</h3>
+            </div>
+            <div class="card-content">
+                <div class="alerts-list" id="inventory-alerts">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="dashboard-card full-width">
+        <div class="card-header">
+            <h3><i class="fas fa-receipt"></i> Recent Orders</h3>
+            <a href="{{ url_for('billing') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Order
+            </a>
+        </div>
+        <div class="card-content">
+            <div class="table-container">
+                <table class="data-table" id="recent-orders">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Table</th>
+                            <th>Items</th>
+                            <th>Amount</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update date and time
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    
+    // Load dashboard data
+    loadDashboardData();
+    
+    // Setup chart event listeners
+    document.getElementById('sales-period').addEventListener('change', function() {
+        loadSalesChart(this.value);
+    });
+});
+
+function updateDateTime() {
+    const now = new Date();
+    const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    };
+    document.getElementById('current-date-time').textContent = now.toLocaleDateString('en-IN', options);
+}
+
+function loadDashboardData() {
+    // Load sales data
+    loadSalesChart('daily');
+    loadTopItems();
+    loadPeakHours();
+    loadInventoryAlerts();
+    loadRecentOrders();
+    loadMetrics();
+}
+
+function loadSalesChart(period) {
+    fetch(`/api/sales_data?period=${period}`)
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('sales-chart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (window.salesChart) {
+                window.salesChart.destroy();
+            }
+            
+            window.salesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(item => item.period),
+                    datasets: [{
+                        label: 'Sales (₹)',
+                        data: data.map(item => item.sales),
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Error loading sales data:', error));
+}
+
+function loadTopItems() {
+    // Simulate API call - replace with actual API
+    const topItems = [
+        { name: 'Chicken Biryani', sold: 45, revenue: 15705 },
+        { name: 'Margherita Pizza', sold: 38, revenue: 11362 },
+        { name: 'Paneer Butter Masala', sold: 32, revenue: 8928 },
+        { name: 'Fish and Chips', sold: 28, revenue: 11172 },
+        { name: 'Caesar Salad', sold: 25, revenue: 4975 }
+    ];
+    
+    const container = document.getElementById('top-items');
+    container.innerHTML = topItems.map(item => `
+        <div class="top-item">
+            <div class="item-info">
+                <span class="item-name">${item.name}</span>
+                <span class="item-stats">${item.sold} sold • ₹${item.revenue.toLocaleString()}</span>
+            </div>
+            <div class="item-progress">
+                <div class="progress-bar" style="width: ${(item.sold / 50) * 100}%"></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadPeakHours() {
+    const peakData = [
+        { hour: '12:00-13:00', orders: 25 },
+        { hour: '19:00-20:00', orders: 32 },
+        { hour: '20:00-21:00', orders: 28 },
+        { hour: '13:00-14:00', orders: 22 },
+        { hour: '18:00-19:00', orders: 20 }
+    ];
+    
+    const ctx = document.getElementById('peak-hours-chart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: peakData.map(item => item.hour),
+            datasets: [{
+                label: 'Orders',
+                data: peakData.map(item => item.orders),
+                backgroundColor: '#FF9800',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function loadInventoryAlerts() {
+    const alerts = [
+        { item: 'Tomatoes', stock: 8, min: 10, status: 'low' },
+        { item: 'Chicken', stock: 4, min: 5, status: 'critical' },
+        { item: 'Cheese', stock: 2, min: 3, status: 'critical' }
+    ];
+    
+    const container = document.getElementById('inventory-alerts');
+    container.innerHTML = alerts.map(alert => `
+        <div class="alert-item ${alert.status}">
+            <div class="alert-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="alert-content">
+                <span class="alert-title">${alert.item}</span>
+                <span class="alert-message">${alert.stock} ${alert.stock > 1 ? 'units' : 'unit'} remaining (Min: ${alert.min})</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadRecentOrders() {
+    // Simulate recent orders data
+    const orders = [
+        { id: 'ORD-001', customer: 'John Doe', table: 5, items: 3, amount: 850, time: '2 min ago', status: 'completed' },
+        { id: 'ORD-002', customer: 'Jane Smith', table: 2, items: 2, amount: 650, time: '5 min ago', status: 'completed' },
+        { id: 'ORD-003', customer: 'Mike Johnson', table: 8, items: 4, amount: 1200, time: '8 min ago', status: 'completed' }
+    ];
+    
+    const tbody = document.querySelector('#recent-orders tbody');
+    tbody.innerHTML = orders.map(order => `
+        <tr>
+            <td>${order.id}</td>
+            <td>${order.customer}</td>
+            <td>Table ${order.table}</td>
+            <td>${order.items}</td>
+            <td>₹${order.amount}</td>
+            <td>${order.time}</td>
+            <td><span class="status ${order.status}">${order.status}</span></td>
+        </tr>
+    `).join('');
+}
+
+function loadMetrics() {
+    // Simulate metrics data
+    document.getElementById('today-sales').textContent = '₹25,450';
+    document.getElementById('today-orders').textContent = '47';
+    document.getElementById('avg-order-value').textContent = '₹541';
+    document.getElementById('active-customers').textContent = '156';
+}
+</script>
+{% endblock %}

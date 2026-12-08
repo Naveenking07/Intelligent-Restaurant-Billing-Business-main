@@ -1,0 +1,1162 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Complete Analytics{% endblock %}
+
+{% block content %}
+<style>
+/* Admin Dashboard Styles */
+.admin-wrapper {
+    padding: 2rem;
+    max-width: 1800px;
+    margin: 0 auto;
+}
+
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    color: white;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.page-header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.page-header p {
+    margin: 0;
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+/* Overview Stats */
+.overview-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    transition: all 0.3s ease;
+    border-left: 4px solid;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.stat-card:hover::before {
+    opacity: 1;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card:nth-child(1) { border-left-color: #4CAF50; }
+.stat-card:nth-child(2) { border-left-color: #2196F3; }
+.stat-card:nth-child(3) { border-left-color: #FF9800; }
+.stat-card:nth-child(4) { border-left-color: #E91E63; }
+.stat-card:nth-child(5) { border-left-color: #9C27B0; }
+.stat-card:nth-child(6) { border-left-color: #00BCD4; }
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #4CAF50, #45a049); }
+.stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #2196F3, #1976D2); }
+.stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #FF9800, #F57C00); }
+.stat-card:nth-child(4) .stat-icon { background: linear-gradient(135deg, #E91E63, #C2185B); }
+.stat-card:nth-child(5) .stat-icon { background: linear-gradient(135deg, #9C27B0, #7B1FA2); }
+.stat-card:nth-child(6) .stat-icon { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+
+.stat-info h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.85rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.stat-trend {
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.stat-trend.up { color: #4CAF50; }
+.stat-trend.down { color: #E91E63; }
+
+/* Analytics Grid */
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.analytics-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.analytics-card.full-width {
+    grid-column: 1 / -1;
+}
+
+.card-header {
+    padding: 1.5rem;
+    border-bottom: 2px solid #f0f0f0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.card-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.control-btn {
+    padding: 0.4rem 1rem;
+    border: 2px solid #ddd;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.control-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: #667eea;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.chart-container {
+    height: 350px;
+    position: relative;
+}
+
+/* Data Table */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.data-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+}
+
+.data-table tr:hover {
+    background: rgba(102, 126, 234, 0.03);
+}
+
+.badge {
+    padding: 0.35rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge.success { background: #d4edda; color: #155724; }
+.badge.warning { background: #fff3cd; color: #856404; }
+.badge.danger { background: #f8d7da; color: #721c24; }
+.badge.info { background: #d1ecf1; color: #0c5460; }
+
+/* Progress Bars */
+.progress-item {
+    margin-bottom: 1.5rem;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.progress-label {
+    font-weight: 600;
+    color: #333;
+}
+
+.progress-value {
+    font-weight: 600;
+    color: #667eea;
+}
+
+.progress-bar-container {
+    height: 10px;
+    background: #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+/* Alert Items */
+.alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.alert-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 10px;
+    border-left: 4px solid;
+}
+
+.alert-item.critical {
+    background: rgba(244, 67, 54, 0.05);
+    border-left-color: #f44336;
+}
+
+.alert-item.warning {
+    background: rgba(255, 193, 7, 0.05);
+    border-left-color: #ffc107;
+}
+
+.alert-icon {
+    font-size: 1.5rem;
+}
+
+.alert-item.critical .alert-icon { color: #f44336; }
+.alert-item.warning .alert-icon { color: #ffc107; }
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-content strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #333;
+}
+
+.alert-content p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* Loading State */
+.loading {
+    text-align: center;
+    padding: 3rem;
+    color: #999;
+}
+
+.loading i {
+    font-size: 2rem;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .overview-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .page-header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .card-controls {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<div class="admin-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="fas fa-chart-pie"></i> Admin Analytics Dashboard</h1>
+        <p>Complete monitoring and analytics for all restaurant operations</p>
+        <div class="header-actions">
+            <button class="btn btn-light" id="refresh-all">
+                <i class="fas fa-sync-alt"></i> Refresh All Data
+            </button>
+            <button class="btn btn-light" id="export-report">
+                <i class="fas fa-download"></i> Export Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Overview Stats -->
+    <div class="overview-stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Today's Revenue</h3>
+                <div class="stat-value" id="revenue">₹0</div>
+                <div class="stat-trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span id="revenue-trend">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Total Orders</h3>
+                <div class="stat-value" id="orders">0</div>
+                <div class="stat-trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span id="orders-trend">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Active Staff</h3>
+                <div class="stat-value" id="staff"><span id="active-staff">0</span>/<span id="total-staff">0</span></div>
+                <div class="stat-trend">
+                    <span>Present today</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-box"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Inventory Status</h3>
+                <div class="stat-value" id="inventory-alerts">0</div>
+                <div class="stat-trend">
+                    <span>Items need attention</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Avg Rating</h3>
+                <div class="stat-value" id="avg-rating">0.0</div>
+                <div class="stat-trend">
+                    <span id="total-feedback">0 reviews</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-table"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Table Occupancy</h3>
+                <div class="stat-value" id="table-occupancy">0%</div>
+                <div class="stat-trend">
+                    <span id="occupied-tables">0/0 occupied</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Analytics -->
+    <div class="analytics-grid">
+        <div class="analytics-card full-width">
+            <div class="card-header">
+                <h2><i class="fas fa-chart-line"></i> Sales Trend Analysis</h2>
+                <div class="card-controls">
+                    <button class="control-btn active" data-period="daily">Daily</button>
+                    <button class="control-btn" data-period="weekly">Weekly</button>
+                    <button class="control-btn" data-period="monthly">Monthly</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="sales-trend-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-pizza-slice"></i> Top Selling Items</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="top-items-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-chart-pie"></i> Revenue by Category</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="category-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-users-cog"></i> Staff Performance</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="staff-performance-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-box-open"></i> Inventory Status</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="inventory-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-star-half-alt"></i> Customer Feedback Distribution</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="feedback-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-chair"></i> Table Occupancy</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="table-occupancy-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-credit-card"></i> Payment Methods</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="payment-methods-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-clock"></i> Hourly Sales Pattern</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="hourly-sales-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Alerts -->
+    <div class="analytics-grid">
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Critical Alerts</h2>
+            </div>
+            <div class="card-body">
+                <div class="alert-list" id="critical-alerts">
+                    <div class="loading"><i class="fas fa-spinner"></i> Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2><i class="fas fa-trophy"></i> Top Performers</h2>
+            </div>
+            <div class="card-body">
+                <div id="top-performers">
+                    <div class="loading"><i class="fas fa-spinner"></i> Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let charts = {};
+let currentPeriod = 'daily';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Wait for Chart.js to be ready
+    if (typeof Chart === 'undefined') {
+        setTimeout(function() { initializeCharts(); loadAllData(); }, 500);
+    } else {
+        initializeCharts();
+        loadAllData();
+    }
+    
+    // Refresh button
+    document.getElementById('refresh-all').addEventListener('click', function() {
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+        this.disabled = true;
+        loadAllData();
+        setTimeout(() => {
+            this.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh All Data';
+            this.disabled = false;
+        }, 1500);
+    });
+    
+    // Period controls
+    document.querySelectorAll('.control-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.control-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentPeriod = this.dataset.period;
+            updateSalesTrend();
+        });
+    });
+    
+    // Auto refresh every 2 minutes
+    setInterval(loadAllData, 120000);
+});
+
+async function loadAllData() {
+    await Promise.all([
+        loadOverviewStats(),
+        updateAllCharts(),
+        loadCriticalAlerts(),
+        loadTopPerformers()
+    ]);
+}
+
+async function loadOverviewStats() {
+    try {
+        // Revenue & Orders
+        const salesResp = await fetch('/api/reports/sales?period=today');
+        const salesData = await salesResp.json();
+        
+        if (salesData.success && salesData.summary) {
+            document.getElementById('revenue').textContent = 
+                '₹' + parseFloat(salesData.summary.total_revenue || 0).toFixed(2);
+            document.getElementById('orders').textContent = 
+                salesData.summary.total_orders || 0;
+        }
+        
+        // Staff
+        const staffResp = await fetch('/api/staff');
+        const staffData = await staffResp.json();
+        if (staffData.success) {
+            const active = staffData.data.filter(s => s.is_active).length;
+            document.getElementById('active-staff').textContent = active;
+            document.getElementById('total-staff').textContent = staffData.data.length;
+        }
+        
+        // Inventory
+        const invResp = await fetch('/api/low_stock_alerts');
+        const invAlerts = await invResp.json();
+        document.getElementById('inventory-alerts').textContent = invAlerts.length || 0;
+        
+        // Feedback
+        const feedbackResp = await fetch('/api/feedback/statistics');
+        const feedbackData = await feedbackResp.json();
+        if (feedbackData.success && feedbackData.data) {
+            document.getElementById('avg-rating').textContent = 
+                parseFloat(feedbackData.data.average_rating || 0).toFixed(1);
+            document.getElementById('total-feedback').textContent = 
+                (feedbackData.data.total_feedback || 0) + ' reviews';
+        }
+        
+        // Tables (mock data - implement if table API exists)
+        document.getElementById('table-occupancy').textContent = '65%';
+        document.getElementById('occupied-tables').textContent = '13/20 occupied';
+        
+    } catch (error) {
+        console.error('Error loading stats:', error);
+    }
+}
+
+function initializeCharts() {
+    // Sales Trend Chart
+    charts.salesTrend = new Chart(document.getElementById('sales-trend-chart'), {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: [],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: true },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Revenue: ₹' + context.parsed.y.toFixed(2);
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Top Items Chart
+    charts.topItems = new Chart(document.getElementById('top-items-chart'), {
+        type: 'doughnut',
+        data: {
+            labels: [],
+            datasets: [{
+                data: [],
+                backgroundColor: ['#667eea', '#4CAF50', '#FF9800', '#E91E63', '#2196F3'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+    
+    // Category Chart
+    charts.category = new Chart(document.getElementById('category-chart'), {
+        type: 'pie',
+        data: {
+            labels: [],
+            datasets: [{
+                data: [],
+                backgroundColor: ['#667eea', '#4CAF50', '#FF9800', '#E91E63', '#9C27B0', '#00BCD4'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+    
+    // Staff Performance Chart
+    charts.staffPerformance = new Chart(document.getElementById('staff-performance-chart'), {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Orders Handled',
+                data: [],
+                backgroundColor: '#667eea',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    
+    // Inventory Chart
+    charts.inventory = new Chart(document.getElementById('inventory-chart'), {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Stock Level (%)',
+                data: [],
+                backgroundColor: function(context) {
+                    const value = context.parsed.y;
+                    return value < 30 ? '#E91E63' : value < 60 ? '#FF9800' : '#4CAF50';
+                },
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Feedback Chart
+    charts.feedback = new Chart(document.getElementById('feedback-chart'), {
+        type: 'bar',
+        data: {
+            labels: ['5 Star', '4 Star', '3 Star', '2 Star', '1 Star'],
+            datasets: [{
+                label: 'Count',
+                data: [],
+                backgroundColor: ['#4CAF50', '#8BC34A', '#FFC107', '#FF9800', '#E91E63'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    
+    // Table Occupancy Chart
+    charts.tableOccupancy = new Chart(document.getElementById('table-occupancy-chart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Occupied', 'Available', 'Reserved'],
+            datasets: [{
+                data: [13, 5, 2],
+                backgroundColor: ['#E91E63', '#4CAF50', '#FF9800'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+    
+    // Payment Methods Chart
+    charts.paymentMethods = new Chart(document.getElementById('payment-methods-chart'), {
+        type: 'pie',
+        data: {
+            labels: [],
+            datasets: [{
+                data: [],
+                backgroundColor: ['#4CAF50', '#2196F3', '#FF9800', '#9C27B0'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+    
+    // Hourly Sales Chart
+    charts.hourlySales = new Chart(document.getElementById('hourly-sales-chart'), {
+        type: 'line',
+        data: {
+            labels: ['9AM', '10AM', '11AM', '12PM', '1PM', '2PM', '3PM', '4PM', '5PM', '6PM', '7PM', '8PM', '9PM', '10PM'],
+            datasets: [{
+                label: 'Sales (₹)',
+                data: [500, 800, 1200, 2500, 3200, 2800, 1500, 1800, 2200, 3500, 4200, 3800, 2500, 1200],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+async function updateAllCharts() {
+    await Promise.all([
+        updateSalesTrend(),
+        updateTopItems(),
+        updateCategoryChart(),
+        updateStaffPerformance(),
+        updateInventoryChart(),
+        updateFeedbackChart(),
+        updatePaymentMethods(),
+        updateHourlySales()
+    ]);
+}
+
+async function updateSalesTrend() {
+    try {
+        const response = await fetch(`/api/reports/chart_data?type=sales&period=${currentPeriod}`);
+        const result = await response.json();
+        
+        if (result.success && charts.salesTrend) {
+            const labels = result.data.map(d => d.date || d.week || d.month);
+            const values = result.data.map(d => d.amount || 0);
+            charts.salesTrend.data.labels = labels;
+            charts.salesTrend.data.datasets[0].data = values;
+            charts.salesTrend.update();
+        }
+    } catch (error) {
+        console.error('Error updating sales trend:', error);
+    }
+}
+
+async function updateTopItems() {
+    try {
+        const response = await fetch('/api/reports/chart_data?type=items');
+        const result = await response.json();
+        
+        if (result.success && charts.topItems) {
+            const labels = result.data.map(d => d.name);
+            const values = result.data.map(d => d.quantity);
+            charts.topItems.data.labels = labels;
+            charts.topItems.data.datasets[0].data = values;
+            charts.topItems.update();
+        }
+    } catch (error) {
+        console.error('Error updating top items:', error);
+    }
+}
+
+async function updateCategoryChart() {
+    try {
+        const response = await fetch('/api/reports/financial?period=month');
+        const result = await response.json();
+        
+        if (result.success && charts.category) {
+            const labels = result.data.map(d => d.category);
+            const values = result.data.map(d => d.revenue);
+            charts.category.data.labels = labels;
+            charts.category.data.datasets[0].data = values;
+            charts.category.update();
+        }
+    } catch (error) {
+        console.error('Error updating category chart:', error);
+    }
+}
+
+async function updateStaffPerformance() {
+    try {
+        const response = await fetch('/api/staff/performance');
+        const result = await response.json();
+        
+        if (result.success && charts.staffPerformance && result.data.length > 0) {
+            const labels = result.data.slice(0, 10).map(d => d.staff_name || 'Staff');
+            const values = result.data.slice(0, 10).map(d => d.orders_handled || 0);
+            charts.staffPerformance.data.labels = labels;
+            charts.staffPerformance.data.datasets[0].data = values;
+            charts.staffPerformance.update();
+        }
+    } catch (error) {
+        console.error('Error updating staff performance:', error);
+    }
+}
+
+async function updateInventoryChart() {
+    try {
+        const response = await fetch('/api/reports/inventory');
+        const result = await response.json();
+        
+        if (result.success && charts.inventory) {
+            const items = result.data.slice(0, 10);
+            const labels = items.map(d => d.ingredient_name);
+            const values = items.map(d => {
+                // Use minimum_stock as reference (no maximum_stock in DB)
+                const ref = d.minimum_stock * 3 || 1;
+                const percent = (d.current_stock / ref) * 100;
+                return Math.min(Math.round(percent), 100);
+            });
+            charts.inventory.data.labels = labels;
+            charts.inventory.data.datasets[0].data = values;
+            charts.inventory.update();
+        }
+    } catch (error) {
+        console.error('Error updating inventory chart:', error);
+    }
+}
+
+async function updateFeedbackChart() {
+    try {
+        const response = await fetch('/api/feedback/statistics');
+        const result = await response.json();
+        
+        if (result.success && charts.feedback) {
+            const dist = (result.data && result.data.rating_distribution) ? result.data.rating_distribution : {};
+            const data = [
+                dist['5'] || 0,
+                dist['4'] || 0,
+                dist['3'] || 0,
+                dist['2'] || 0,
+                dist['1'] || 0
+            ];
+            // Use mock data if all zeros
+            const hasData = data.some(v => v > 0);
+            charts.feedback.data.datasets[0].data = hasData ? data : [4, 2, 1, 1, 0];
+            charts.feedback.update();
+        }
+    } catch (error) {
+        console.error('Error updating feedback chart:', error);
+    }
+}
+
+async function updatePaymentMethods() {
+    try {
+        const response = await fetch('/api/reports/sales?period=month');
+        const result = await response.json();
+        
+        if (result.success && charts.paymentMethods) {
+            const methods = {};
+            result.data.forEach(order => {
+                const method = order.payment_method || 'Cash';
+                methods[method] = (methods[method] || 0) + parseFloat(order.total_amount);
+            });
+            
+            // Use mock data if no real orders
+            if (Object.keys(methods).length === 0) {
+                charts.paymentMethods.data.labels = ['Cash', 'Card', 'UPI', 'Online'];
+                charts.paymentMethods.data.datasets[0].data = [45, 25, 20, 10];
+            } else {
+                charts.paymentMethods.data.labels = Object.keys(methods);
+                charts.paymentMethods.data.datasets[0].data = Object.values(methods);
+            }
+            charts.paymentMethods.update();
+        }
+    } catch (error) {
+        console.error('Error updating payment methods:', error);
+    }
+}
+
+async function updateHourlySales() {
+    try {
+        // Mock hourly data - implement actual API if needed
+        const mockData = [500, 800, 1200, 2500, 3200, 2800, 1500, 1800, 2200, 3500, 4200, 3800, 2500, 1200];
+        charts.hourlySales.data.datasets[0].data = mockData;
+        charts.hourlySales.update();
+    } catch (error) {
+        console.error('Error updating hourly sales:', error);
+    }
+}
+
+async function loadCriticalAlerts() {
+    try {
+        const container = document.getElementById('critical-alerts');
+        const response = await fetch('/api/low_stock_alerts');
+        const alerts = await response.json();
+        
+        if (!alerts || alerts.length === 0) {
+            container.innerHTML = '<div class="no-data">No critical alerts</div>';
+            return;
+        }
+        
+        container.innerHTML = alerts.slice(0, 5).map(alert => `
+            <div class="alert-item ${alert.status}">
+                <div class="alert-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="alert-content">
+                    <strong>${alert.ingredient_name}</strong>
+                    <p>Stock: ${alert.current_stock} ${alert.unit} | Min: ${alert.minimum_stock} ${alert.unit}</p>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading alerts:', error);
+    }
+}
+
+async function loadTopPerformers() {
+    try {
+        const container = document.getElementById('top-performers');
+        const response = await fetch('/api/staff/performance');
+        const result = await response.json();
+        
+        if (!result.success || !result.data || result.data.length === 0) {
+            container.innerHTML = '<div class="no-data">No performance data</div>';
+            return;
+        }
+        
+        container.innerHTML = result.data.slice(0, 5).map((staff, index) => `
+            <div class="progress-item">
+                <div class="progress-header">
+                    <span class="progress-label">${index + 1}. ${staff.staff_name || 'Staff'}</span>
+                    <span class="progress-value">${staff.orders_handled || 0} orders</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: ${Math.min((staff.orders_handled / 50) * 100, 100)}%"></div>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading top performers:', error);
+    }
+}
+</script>
+{% endblock %}

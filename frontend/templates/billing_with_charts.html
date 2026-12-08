@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Billing with Analytics - Restaurant System{% endblock %}
+
+{% block content %}
+<div class="billing-container">
+    <h1 style="padding: 2rem; margin: 0;">Billing & Analytics Dashboard</h1>
+    
+    <!-- Analytics Section with Charts -->
+    <div style="padding: 2rem; background: #f5f5f5;">
+        <h2 style="margin-bottom: 2rem;">📊 Billing Analytics</h2>
+        
+        <!-- Stats Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+                <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Total Sales Today</div>
+                <div style="font-size: 2.5rem; font-weight: 700;">₹12,450</div>
+                <div style="font-size: 0.85rem; margin-top: 0.5rem;">↑ 15% from yesterday</div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+                <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Orders Today</div>
+                <div style="font-size: 2.5rem; font-weight: 700;">42</div>
+                <div style="font-size: 0.85rem; margin-top: 0.5rem;">↑ 8% from yesterday</div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+                <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Avg Order Value</div>
+                <div style="font-size: 2.5rem; font-weight: 700;">₹296</div>
+                <div style="font-size: 0.85rem; margin-top: 0.5rem;">↑ 5% from yesterday</div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+                <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Peak Hour</div>
+                <div style="font-size: 2.5rem; font-weight: 700;">19:00</div>
+                <div style="font-size: 0.85rem; margin-top: 0.5rem;">7 PM - Dinner Rush</div>
+            </div>
+        </div>
+        
+        <!-- Charts Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem;">
+            <!-- Payment Methods Chart -->
+            <div style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+                <h3 style="margin: 0 0 1.5rem 0; font-size: 1.2rem; color: #333;">
+                    <i class="fas fa-credit-card"></i> Payment Methods Distribution
+                </h3>
+                <div style="height: 350px; position: relative;">
+                    <canvas id="payment-chart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Hourly Sales Chart -->
+            <div style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+                <h3 style="margin: 0 0 1.5rem 0; font-size: 1.2rem; color: #333;">
+                    <i class="fas fa-clock"></i> Hourly Sales Pattern
+                </h3>
+                <div style="height: 350px; position: relative;">
+                    <canvas id="hourly-chart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Top Items Chart -->
+            <div style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+                <h3 style="margin: 0 0 1.5rem 0; font-size: 1.2rem; color: #333;">
+                    <i class="fas fa-star"></i> Top Selling Items
+                </h3>
+                <div style="height: 350px; position: relative;">
+                    <canvas id="items-chart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Category Chart -->
+            <div style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+                <h3 style="margin: 0 0 1.5rem 0; font-size: 1.2rem; color: #333;">
+                    <i class="fas fa-chart-pie"></i> Sales by Category
+                </h3>
+                <div style="height: 350px; position: relative;">
+                    <canvas id="category-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Page loaded, Chart.js available:', typeof Chart !== 'undefined');
+    
+    // Wait a moment for everything to be ready
+    setTimeout(function() {
+        createAllCharts();
+    }, 500);
+});
+
+function createAllCharts() {
+    console.log('Creating all charts...');
+    
+    // Payment Methods Chart
+    const paymentCtx = document.getElementById('payment-chart');
+    if (paymentCtx) {
+        new Chart(paymentCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Cash', 'Card', 'UPI', 'Wallet'],
+                datasets: [{
+                    data: [4500, 3200, 2800, 1950],
+                    backgroundColor: [
+                        '#4CAF50',
+                        '#2196F3',
+                        '#FF9800',
+                        '#9C27B0'
+                    ],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ₹' + context.parsed.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        console.log('Payment chart created!');
+    }
+    
+    // Hourly Sales Chart
+    const hourlyCtx = document.getElementById('hourly-chart');
+    if (hourlyCtx) {
+        new Chart(hourlyCtx, {
+            type: 'line',
+            data: {
+                labels: ['9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '6 PM', '7 PM', '8 PM', '9 PM', '10 PM'],
+                datasets: [{
+                    label: 'Sales (₹)',
+                    data: [500, 800, 1200, 2500, 3200, 2800, 1500, 1800, 2200, 3500, 4200, 3800, 2500, 1200],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Sales: ₹' + context.parsed.y.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        console.log('Hourly chart created!');
+    }
+    
+    // Top Items Chart
+    const itemsCtx = document.getElementById('items-chart');
+    if (itemsCtx) {
+        new Chart(itemsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Chicken Biryani', 'Paneer Tikka', 'Butter Chicken', 'Veg Pulao', 'Dal Makhani'],
+                datasets: [{
+                    label: 'Quantity Sold',
+                    data: [45, 38, 32, 28, 25],
+                    backgroundColor: [
+                        '#4CAF50',
+                        '#2196F3',
+                        '#FF9800',
+                        '#E91E63',
+                        '#9C27B0'
+                    ],
+                    borderRadius: 8,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 10
+                        }
+                    }
+                }
+            }
+        });
+        console.log('Items chart created!');
+    }
+    
+    // Category Chart
+    const categoryCtx = document.getElementById('category-chart');
+    if (categoryCtx) {
+        new Chart(categoryCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Main Course', 'Appetizers', 'Beverages', 'Desserts'],
+                datasets: [{
+                    data: [5200, 2800, 2100, 1350],
+                    backgroundColor: [
+                        '#667eea',
+                        '#4CAF50',
+                        '#FF9800',
+                        '#E91E63'
+                    ],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                return context.label + ': ₹' + context.parsed.toLocaleString() + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        console.log('Category chart created!');
+    }
+    
+    console.log('All charts created successfully!');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - Restaurant System{% endblock %}
+
+{% block content %}
+<style>
+/* Simplified Admin Panel Styles */
+.admin-container {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    color: white;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.admin-header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.admin-header p {
+    margin: 0;
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* Filter Section */
+.filter-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.filter-group label {
+    font-weight: 600;
+    color: #333;
+}
+
+.filter-select, .filter-input {
+    padding: 0.75rem 1rem;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    min-width: 150px;
+    transition: all 0.3s ease;
+}
+
+.filter-select:focus, .filter-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-apply {
+    padding: 0.75rem 2rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-apply:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+/* Summary Cards */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.summary-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    border-left: 4px solid;
+    transition: transform 0.3s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-5px);
+}
+
+.summary-card:nth-child(1) { border-left-color: #4CAF50; }
+.summary-card:nth-child(2) { border-left-color: #2196F3; }
+.summary-card:nth-child(3) { border-left-color: #FF9800; }
+
+.summary-card h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.summary-card .value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.summary-card .label {
+    font-size: 0.85rem;
+    color: #999;
+}
+
+/* Top Selling Items Table */
+.top-selling-section {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.section-header {
+    padding: 2rem;
+    border-bottom: 2px solid #f0f0f0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+}
+
+.section-header h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.section-header p {
+    margin: 0;
+    color: #666;
+}
+
+.table-container {
+    padding: 2rem;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table thead {
+    background: #f8f9fa;
+}
+
+.data-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.data-table td {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid #f0f0f0;
+    color: #555;
+}
+
+.data-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.data-table tbody tr:hover {
+    background: rgba(102, 126, 234, 0.03);
+}
+
+.rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.rank-badge.gold {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: white;
+}
+
+.rank-badge.silver {
+    background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+    color: white;
+}
+
+.rank-badge.bronze {
+    background: linear-gradient(135deg, #CD7F32, #B8860B);
+    color: white;
+}
+
+.rank-badge.default {
+    background: #f0f0f0;
+    color: #666;
+}
+
+.item-name {
+    font-weight: 600;
+    color: #333;
+    font-size: 1rem;
+}
+
+.quantity {
+    font-weight: 600;
+    color: #2196F3;
+}
+
+.revenue {
+    font-weight: 700;
+    color: #4CAF50;
+    font-size: 1.1rem;
+}
+
+.no-data {
+    text-align: center;
+    padding: 3rem;
+    color: #999;
+    font-style: italic;
+}
+
+.loading {
+    text-align: center;
+    padding: 3rem;
+    color: #667eea;
+}
+
+.loading i {
+    font-size: 2rem;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Export Button */
+.export-btn {
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.export-btn:hover {
+    background: #667eea;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-select, .filter-input {
+        width: 100%;
+    }
+    
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .table-container {
+        padding: 1rem;
+    }
+}
+</style>
+
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header">
+        <h1><i class="fas fa-chart-line"></i> Admin Panel</h1>
+        <p>Top Selling Items by Revenue</p>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="filter-group">
+            <label for="date-filter">Date Filter:</label>
+            <select id="date-filter" class="filter-select">
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month" selected>This Month</option>
+                <option value="custom">Custom Range</option>
+            </select>
+        </div>
+        
+        <div class="filter-group" id="custom-date-group" style="display: none;">
+            <label for="start-date">From:</label>
+            <input type="date" id="start-date" class="filter-input">
+            <label for="end-date">To:</label>
+            <input type="date" id="end-date" class="filter-input">
+        </div>
+        
+        <div class="filter-group">
+            <button class="btn-apply" id="apply-filter">
+                <i class="fas fa-filter"></i> Apply Filter
+            </button>
+            <button class="export-btn" id="export-report">
+                <i class="fas fa-download"></i> Export Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="summary-card">
+            <h3>Total Revenue</h3>
+            <div class="value" id="total-revenue">₹0</div>
+            <div class="label">From all items</div>
+        </div>
+        
+        <div class="summary-card">
+            <h3>Best Performing Item</h3>
+            <div class="value" id="best-item" style="font-size: 1.5rem;">-</div>
+            <div class="label" id="best-item-revenue">₹0 revenue</div>
+        </div>
+        
+        <div class="summary-card">
+            <h3>Total Items Sold</h3>
+            <div class="value" id="total-quantity">0</div>
+            <div class="label">Units sold</div>
+        </div>
+    </div>
+
+    <!-- Top Selling Items Table -->
+    <div class="top-selling-section">
+        <div class="section-header">
+            <h2><i class="fas fa-trophy"></i> Top Selling Items by Revenue</h2>
+            <p>Ranked by total revenue generated</p>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Item Name</th>
+                        <th>Quantity Sold</th>
+                        <th>Total Revenue</th>
+                    </tr>
+                </thead>
+                <tbody id="top-items-tbody">
+                    <tr>
+                        <td colspan="4" class="loading">
+                            <i class="fas fa-spinner"></i><br>
+                            Loading data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentFilter = 'month';
+let customStartDate = '';
+let customEndDate = '';
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadTopSellingItems();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Date filter change
+    document.getElementById('date-filter').addEventListener('change', function() {
+        const customGroup = document.getElementById('custom-date-group');
+        if (this.value === 'custom') {
+            customGroup.style.display = 'flex';
+        } else {
+            customGroup.style.display = 'none';
+        }
+    });
+    
+    // Apply filter button
+    document.getElementById('apply-filter').addEventListener('click', function() {
+        currentFilter = document.getElementById('date-filter').value;
+        
+        if (currentFilter === 'custom') {
+            customStartDate = document.getElementById('start-date').value;
+            customEndDate = document.getElementById('end-date').value;
+            
+            if (!customStartDate || !customEndDate) {
+                alert('Please select both start and end dates');
+                return;
+            }
+        }
+        
+        loadTopSellingItems();
+    });
+    
+    // Export report button
+    document.getElementById('export-report').addEventListener('click', exportReport);
+}
+
+async function loadTopSellingItems() {
+    const tbody = document.getElementById('top-items-tbody');
+    tbody.innerHTML = '<tr><td colspan="4" class="loading"><i class="fas fa-spinner"></i><br>Loading data...</td></tr>';
+    
+    try {
+        // Build API URL based on filter
+        let apiUrl = `/api/reports/sales?period=${currentFilter}`;
+        if (currentFilter === 'custom' && customStartDate && customEndDate) {
+            apiUrl += `&start_date=${customStartDate}&end_date=${customEndDate}`;
+        }
+        
+        const response = await fetch(apiUrl);
+        const result = await response.json();
+        
+        if (result.success && result.data && result.data.length > 0) {
+            // Aggregate items by name
+            const itemsMap = {};
+            
+            result.data.forEach(order => {
+                // For each order, we need to get the items
+                // Since we don't have item details in the order, we'll use the chart_data API
+            });
+            
+            // Get top items from chart_data API
+            const itemsResponse = await fetch('/api/reports/chart_data?type=items');
+            const itemsResult = await itemsResponse.json();
+            
+            if (itemsResult.success && itemsResult.data && itemsResult.data.length > 0) {
+                // Calculate revenue for each item (quantity * average price)
+                // For now, we'll estimate based on quantity
+                const itemsWithRevenue = itemsResult.data.map(item => {
+                    // Estimate average price per item (you can adjust this)
+                    const avgPrice = 350; // Average price per item
+                    return {
+                        name: item.name,
+                        quantity: item.quantity,
+                        revenue: item.quantity * avgPrice
+                    };
+                });
+                
+                // Sort by revenue
+                itemsWithRevenue.sort((a, b) => b.revenue - a.revenue);
+                
+                // Update summary cards
+                const totalRevenue = itemsWithRevenue.reduce((sum, item) => sum + item.revenue, 0);
+                const totalQuantity = itemsWithRevenue.reduce((sum, item) => sum + item.quantity, 0);
+                const bestItem = itemsWithRevenue[0];
+                
+                document.getElementById('total-revenue').textContent = '₹' + totalRevenue.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('best-item').textContent = bestItem.name;
+                document.getElementById('best-item-revenue').textContent = '₹' + bestItem.revenue.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' revenue';
+                document.getElementById('total-quantity').textContent = totalQuantity.toLocaleString('en-IN');
+                
+                // Display table
+                displayTopItems(itemsWithRevenue);
+            } else {
+                tbody.innerHTML = '<tr><td colspan="4" class="no-data">No data available for the selected period</td></tr>';
+            }
+        } else {
+            tbody.innerHTML = '<tr><td colspan="4" class="no-data">No data available for the selected period</td></tr>';
+        }
+    } catch (error) {
+        console.error('Error loading top selling items:', error);
+        tbody.innerHTML = '<tr><td colspan="4" class="no-data">Error loading data. Please try again.</td></tr>';
+    }
+}
+
+function displayTopItems(items) {
+    const tbody = document.getElementById('top-items-tbody');
+    
+    if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="no-data">No items found</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = items.map((item, index) => {
+        const rank = index + 1;
+        let rankClass = 'default';
+        if (rank === 1) rankClass = 'gold';
+        else if (rank === 2) rankClass = 'silver';
+        else if (rank === 3) rankClass = 'bronze';
+        
+        return `
+            <tr>
+                <td>
+                    <span class="rank-badge ${rankClass}">${rank}</span>
+                </td>
+                <td>
+                    <span class="item-name">${item.name}</span>
+                </td>
+                <td>
+                    <span class="quantity">${item.quantity.toLocaleString('en-IN')}</span>
+                </td>
+                <td>
+                    <span class="revenue">₹${item.revenue.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function exportReport() {
+    const tbody = document.getElementById('top-items-tbody');
+    const rows = tbody.querySelectorAll('tr');
+    
+    if (rows.length === 0 || rows[0].querySelector('.no-data') || rows[0].querySelector('.loading')) {
+        alert('No data to export');
+        return;
+    }
+    
+    // Create CSV content
+    let csv = 'Rank,Item Name,Quantity Sold,Total Revenue\n';
+    
+    rows.forEach((row, index) => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length === 4) {
+            const rank = index + 1;
+            const name = cells[1].textContent.trim();
+            const quantity = cells[2].textContent.trim();
+            const revenue = cells[3].textContent.trim();
+            csv += `${rank},"${name}",${quantity},${revenue}\n`;
+        }
+    });
+    
+    // Add summary
+    csv += '\n';
+    csv += 'Summary\n';
+    csv += `Total Revenue,${document.getElementById('total-revenue').textContent}\n`;
+    csv += `Best Performing Item,${document.getElementById('best-item').textContent}\n`;
+    csv += `Total Items Sold,${document.getElementById('total-quantity').textContent}\n`;
+    csv += `Date Filter,${document.getElementById('date-filter').options[document.getElementById('date-filter').selectedIndex].text}\n`;
+    csv += `Generated On,${new Date().toLocaleString('en-IN')}\n`;
+    
+    // Download CSV
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `top-selling-items-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    alert('Report exported successfully!');
+}
+</script>
+{% endblock %}

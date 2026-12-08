@@ -1,0 +1,2448 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Feedback - Restaurant System{% endblock %}
+
+{% block content %}
+<div class="feedback-container">
+    <!-- Header Section -->
+    <div class="feedback-header">
+        <div class="header-content">
+            <h1><i class="fas fa-comments"></i> Customer Feedback</h1>
+            <p>Monitor and respond to customer feedback to improve service quality</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ url_for('feedback_form') }}" class="btn btn-primary" target="_blank">
+                <i class="fas fa-plus"></i> New Feedback
+            </a>
+            <button class="btn btn-secondary" id="export-feedback-btn">
+                <i class="fas fa-download"></i> Export Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-comment-dots"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Today's Feedback</h3>
+                <div class="stat-value">{{ summary.today_feedback }}</div>
+                <div class="stat-change">New submissions</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-week"></i>
+            </div>
+            <div class="stat-content">
+                <h3>This Week</h3>
+                <div class="stat-value">{{ summary.week_feedback }}</div>
+                <div class="stat-change">Total feedback</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Average Rating</h3>
+                <div class="stat-value">{{ "%.1f"|format(summary.month_avg_rating) }}</div>
+                <div class="stat-change">This month</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-reply"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Response Rate</h3>
+                <div class="stat-value">{{ "%.0f"|format(summary.response_rate) }}%</div>
+                <div class="stat-change">{{ summary.pending_responses }} pending</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Tabs -->
+    <div class="tab-container">
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="feedback-list">
+                <i class="fas fa-list"></i> All Feedback
+            </button>
+            <button class="tab-btn" data-tab="analytics">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </button>
+            <button class="tab-btn" data-tab="trending">
+                <i class="fas fa-trending-up"></i> Trending Issues
+            </button>
+            <button class="tab-btn" data-tab="staff-feedback">
+                <i class="fas fa-users"></i> Staff Feedback
+            </button>
+        </div>
+
+        <!-- Feedback List Tab -->
+        <div class="tab-content active" id="feedback-list">
+            <div class="content-header">
+                <h2>Customer Feedback</h2>
+                <div class="filters">
+                    <select id="status-filter">
+                        <option value="">All Status</option>
+                        <option value="new">New</option>
+                        <option value="responded">Responded</option>
+                    </select>
+                    <select id="category-filter">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select id="rating-filter">
+                        <option value="">All Ratings</option>
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="2">2 Stars</option>
+                        <option value="1">1 Star</option>
+                    </select>
+                    <input type="date" id="date-filter">
+                </div>
+            </div>
+            
+            <div class="feedback-grid" id="feedback-grid">
+                <!-- Feedback cards will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div class="tab-content" id="analytics">
+            <div class="content-header">
+                <h2>Feedback Analytics</h2>
+                <div class="date-filters">
+                    <input type="date" id="analytics-start-date">
+                    <input type="date" id="analytics-end-date">
+                    <button class="btn btn-secondary" id="load-analytics">Load</button>
+                </div>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h3>Rating Distribution</h3>
+                    <canvas id="rating-chart"></canvas>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3>Feedback Trends</h3>
+                    <canvas id="trends-chart"></canvas>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3>Category Breakdown</h3>
+                    <canvas id="category-chart"></canvas>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3>Sentiment Analysis</h3>
+                    <canvas id="sentiment-chart"></canvas>
+                </div>
+            </div>
+            
+            <div class="analytics-summary" id="analytics-summary">
+                <!-- Analytics summary will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Trending Issues Tab -->
+        <div class="tab-content" id="trending">
+            <div class="content-header">
+                <h2>Trending Issues</h2>
+                <div class="trend-filters">
+                    <select id="trend-days">
+                        <option value="7">Last 7 days</option>
+                        <option value="14">Last 14 days</option>
+                        <option value="30">Last 30 days</option>
+                    </select>
+                    <button class="btn btn-secondary" id="load-trending">Refresh</button>
+                </div>
+            </div>
+            
+            <div class="trending-issues" id="trending-issues">
+                <!-- Trending issues will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Staff Feedback Tab -->
+        <div class="tab-content" id="staff-feedback">
+            <div class="content-header">
+                <h2>Staff Performance Feedback</h2>
+                <div class="staff-filters">
+                    <select id="staff-member-filter">
+                        <option value="">All Staff</option>
+                    </select>
+                    <input type="date" id="staff-start-date">
+                    <input type="date" id="staff-end-date">
+                    <button class="btn btn-secondary" id="load-staff-feedback">Load</button>
+                </div>
+            </div>
+            
+            <div class="staff-feedback-grid" id="staff-feedback-grid">
+                <!-- Staff feedback will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Detail Modal -->
+<div id="feedback-detail-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Feedback Details</h3>
+            <span class="close" id="close-feedback-detail">&times;</span>
+        </div>
+        <div class="modal-body" id="feedback-detail-content">
+            <!-- Feedback details will be loaded here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="close-detail-modal">Close</button>
+            <button class="btn btn-primary" id="respond-to-feedback">Respond</button>
+        </div>
+    </div>
+</div>
+
+<!-- Response Modal -->
+<div id="response-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Respond to Feedback</h3>
+            <span class="close" id="close-response-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="response-form">
+                <div class="form-group">
+                    <label for="response-text">Response Message *</label>
+                    <textarea id="response-text" name="response_text" rows="5" required 
+                              placeholder="Write your response to the customer..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="responded-by">Responded By</label>
+                    <input type="text" id="responded-by" name="responded_by" value="Management">
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="is-public" name="is_public">
+                        Make this response public
+                    </label>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancel-response">Cancel</button>
+            <button type="submit" form="response-form" class="btn btn-primary">Send Response</button>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Analytics Section -->
+<div class="analytics-section" style="margin-top: 2rem; padding: 2rem; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+    <div class="analytics-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #f0f0f0;">
+        <div>
+            <h2 style="margin: 0; font-size: 1.5rem; color: #333;"><i class="fas fa-chart-bar"></i> Feedback Analytics</h2>
+            <p style="margin: 0.5rem 0 0 0; color: #666;">Customer satisfaction insights and trends</p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <select id="feedback-period" style="padding: 0.5rem 1rem; border: 2px solid #ddd; border-radius: 8px; font-size: 0.9rem;">
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="quarter">This Quarter</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Avg Rating</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="feedback-avg-rating">0.0</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Total Reviews</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="feedback-total-count">0</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Response Rate</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="feedback-response-rate">0%</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+            <div style="font-size: 0.85rem; opacity: 0.9; margin-bottom: 0.5rem;">Satisfaction</div>
+            <div style="font-size: 2rem; font-weight: 700;" id="feedback-satisfaction">0%</div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+        <!-- Rating Distribution -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-star"></i> Rating Distribution</h3>
+            <div style="height: 300px;">
+                <canvas id="feedback-rating-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Feedback Trend -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-chart-line"></i> Feedback Trend</h3>
+            <div style="height: 300px;">
+                <canvas id="feedback-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-tags"></i> Category Breakdown</h3>
+            <div style="height: 300px;">
+                <canvas id="feedback-category-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Sentiment Analysis -->
+        <div style="background: white; border: 2px solid #f0f0f0; border-radius: 12px; padding: 1.5rem;">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.1rem; color: #333;"><i class="fas fa-smile"></i> Sentiment Analysis</h3>
+            <div style="height: 300px;">
+                <canvas id="feedback-sentiment-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Global variables
+let currentTab = 'feedback-list';
+let feedbackData = [];
+let currentFeedbackId = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeFeedback();
+    setupEventListeners();
+    loadInitialData();
+});
+
+function initializeFeedback() {
+    // Set default dates
+    const today = new Date().toISOString().split('T')[0];
+    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    
+    document.getElementById('analytics-start-date').value = monthAgo;
+    document.getElementById('analytics-end-date').value = today;
+    document.getElementById('staff-start-date').value = monthAgo;
+    document.getElementById('staff-end-date').value = today;
+}
+
+function setupEventListeners() {
+    // Tab navigation
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            switchTab(this.dataset.tab);
+        });
+    });
+    
+    // Modal controls
+    document.getElementById('close-feedback-detail').addEventListener('click', () => hideModal('feedback-detail-modal'));
+    document.getElementById('close-detail-modal').addEventListener('click', () => hideModal('feedback-detail-modal'));
+    document.getElementById('respond-to-feedback').addEventListener('click', showResponseModal);
+    
+    document.getElementById('close-response-modal').addEventListener('click', () => hideModal('response-modal'));
+    document.getElementById('cancel-response').addEventListener('click', () => hideModal('response-modal'));
+    
+    // Form submissions
+    document.getElementById('response-form').addEventListener('submit', handleResponse);
+    
+    // Filter controls
+    document.getElementById('status-filter').addEventListener('change', filterFeedback);
+    document.getElementById('category-filter').addEventListener('change', filterFeedback);
+    document.getElementById('rating-filter').addEventListener('change', filterFeedback);
+    document.getElementById('date-filter').addEventListener('change', filterFeedback);
+    
+    // Analytics controls
+    document.getElementById('load-analytics').addEventListener('click', loadAnalytics);
+    document.getElementById('load-trending').addEventListener('click', loadTrendingIssues);
+    document.getElementById('load-staff-feedback').addEventListener('click', loadStaffFeedback);
+    
+    // Export button
+    document.getElementById('export-feedback-btn').addEventListener('click', exportFeedback);
+}
+
+function loadInitialData() {
+    console.log('Loading initial data...');
+    loadFeedbackData();
+    loadFeedbackCategories();
+    loadTrendingIssues();
+    loadStaffMembers();
+    
+    // Also load analytics if we're on the analytics tab
+    if (currentTab === 'analytics') {
+        loadAnalytics();
+    }
+}
+
+async function loadStaffMembers() {
+    try {
+        const response = await fetch('/api/staff');
+        const result = await response.json();
+        
+        if (result.success) {
+            const staffFilter = document.getElementById('staff-member-filter');
+            if (staffFilter) {
+                const firstOption = staffFilter.querySelector('option');
+                staffFilter.innerHTML = '';
+                staffFilter.appendChild(firstOption);
+                
+                result.data.forEach(staff => {
+                    const option = new Option(staff.name, staff.name);
+                    staffFilter.appendChild(option);
+                });
+            }
+        }
+    } catch (error) {
+        console.error('Error loading staff members:', error);
+    }
+}
+
+async function loadFeedbackData() {
+    try {
+        const response = await fetch('/api/feedback?limit=50');
+        const result = await response.json();
+        
+        if (result.success) {
+            feedbackData = result.data;
+            displayFeedbackList();
+        } else {
+            showNotification('Error loading feedback: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error loading feedback: ' + error.message, 'error');
+    }
+}
+
+async function loadFeedbackCategories() {
+    try {
+        const response = await fetch('/api/feedback/categories');
+        const result = await response.json();
+        
+        if (result.success) {
+            const categoryFilter = document.getElementById('category-filter');
+            const firstOption = categoryFilter.querySelector('option');
+            categoryFilter.innerHTML = '';
+            categoryFilter.appendChild(firstOption);
+            
+            result.data.forEach(category => {
+                const option = new Option(category.category_name, category.id);
+                categoryFilter.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading categories:', error);
+    }
+}
+
+function displayFeedbackList() {
+    const feedbackGrid = document.getElementById('feedback-grid');
+    
+    if (feedbackData.length === 0) {
+        feedbackGrid.innerHTML = '<div class="empty-state">No feedback found</div>';
+        return;
+    }
+    
+    feedbackGrid.innerHTML = feedbackData.map(feedback => `
+        <div class="feedback-card" data-status="${feedback.status}" data-category="${feedback.category_id || ''}" 
+             data-rating="${feedback.overall_rating}" data-date="${feedback.visit_date}">
+            <div class="feedback-header">
+                <div class="customer-info">
+                    <h4>${feedback.customer_name || 'Anonymous'}</h4>
+                    <div class="feedback-id">ID: ${feedback.feedback_id}</div>
+                </div>
+                <div class="feedback-rating">
+                    ${generateStarRating(feedback.overall_rating)}
+                </div>
+            </div>
+            
+            <div class="feedback-content">
+                <div class="feedback-category">
+                    <i class="${feedback.icon || 'fas fa-comment'}"></i>
+                    ${feedback.category_name || 'General'}
+                </div>
+                <div class="feedback-text">
+                    ${feedback.feedback_text || 'No comment provided'}
+                </div>
+                <div class="feedback-meta">
+                    <span><i class="fas fa-calendar"></i> ${formatDate(feedback.visit_date)}</span>
+                    ${feedback.staff_member ? `<span><i class="fas fa-user"></i> ${feedback.staff_member}</span>` : ''}
+                    ${feedback.table_number ? `<span><i class="fas fa-table"></i> Table ${feedback.table_number}</span>` : ''}
+                </div>
+            </div>
+            
+            <div class="feedback-footer">
+                <div class="feedback-status status-${feedback.status}">
+                    ${feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="viewFeedbackDetail('${feedback.feedback_id}')">
+                    View Details
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function generateStarRating(rating) {
+    let stars = '';
+    for (let i = 1; i <= 5; i++) {
+        if (i <= rating) {
+            stars += '<i class="fas fa-star star-filled"></i>';
+        } else {
+            stars += '<i class="fas fa-star star-empty"></i>';
+        }
+    }
+    return `<div class="star-rating">${stars}</div>`;
+}
+
+function formatDate(dateString) {
+    return new Date(dateString).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+function filterFeedback() {
+    const statusFilter = document.getElementById('status-filter').value;
+    const categoryFilter = document.getElementById('category-filter').value;
+    const ratingFilter = document.getElementById('rating-filter').value;
+    const dateFilter = document.getElementById('date-filter').value;
+    
+    document.querySelectorAll('.feedback-card').forEach(card => {
+        const status = card.dataset.status;
+        const category = card.dataset.category;
+        const rating = card.dataset.rating;
+        const date = card.dataset.date;
+        
+        const matchesStatus = !statusFilter || status === statusFilter;
+        const matchesCategory = !categoryFilter || category === categoryFilter;
+        const matchesRating = !ratingFilter || rating === ratingFilter;
+        const matchesDate = !dateFilter || date === dateFilter;
+        
+        card.style.display = matchesStatus && matchesCategory && matchesRating && matchesDate ? 'block' : 'none';
+    });
+}
+
+async function viewFeedbackDetail(feedbackId) {
+    try {
+        const response = await fetch(`/api/feedback/${feedbackId}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            const feedback = result.data;
+            currentFeedbackId = feedbackId;
+            
+            document.getElementById('feedback-detail-content').innerHTML = `
+                <div class="feedback-detail">
+                    <div class="detail-header">
+                        <h4>Feedback ID: ${feedback.feedback_id}</h4>
+                        <div class="overall-rating">
+                            ${generateStarRating(feedback.overall_rating)}
+                            <span class="rating-text">${feedback.overall_rating}/5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="customer-details">
+                        <h5>Customer Information</h5>
+                        <p><strong>Name:</strong> ${feedback.customer_name || 'Anonymous'}</p>
+                        ${feedback.customer_phone ? `<p><strong>Phone:</strong> ${feedback.customer_phone}</p>` : ''}
+                        ${feedback.customer_email ? `<p><strong>Email:</strong> ${feedback.customer_email}</p>` : ''}
+                        <p><strong>Visit Date:</strong> ${formatDate(feedback.visit_date)}</p>
+                        ${feedback.table_number ? `<p><strong>Table:</strong> ${feedback.table_number}</p>` : ''}
+                        ${feedback.staff_member ? `<p><strong>Staff Member:</strong> ${feedback.staff_member}</p>` : ''}
+                    </div>
+                    
+                    <div class="detailed-ratings">
+                        <h5>Detailed Ratings</h5>
+                        <div class="rating-grid">
+                            ${feedback.food_rating ? `<div class="rating-item">
+                                <span>Food Quality:</span>
+                                ${generateStarRating(feedback.food_rating)}
+                            </div>` : ''}
+                            ${feedback.service_rating ? `<div class="rating-item">
+                                <span>Service:</span>
+                                ${generateStarRating(feedback.service_rating)}
+                            </div>` : ''}
+                            ${feedback.ambiance_rating ? `<div class="rating-item">
+                                <span>Ambiance:</span>
+                                ${generateStarRating(feedback.ambiance_rating)}
+                            </div>` : ''}
+                            ${feedback.value_rating ? `<div class="rating-item">
+                                <span>Value:</span>
+                                ${generateStarRating(feedback.value_rating)}
+                            </div>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="feedback-comments">
+                        <h5>Comments</h5>
+                        <p>${feedback.feedback_text || 'No comments provided'}</p>
+                        ${feedback.suggestions ? `
+                            <h5>Suggestions</h5>
+                            <p>${feedback.suggestions}</p>
+                        ` : ''}
+                    </div>
+                    
+                    ${feedback.response_text ? `
+                        <div class="management-response">
+                            <h5>Management Response</h5>
+                            <p>${feedback.response_text}</p>
+                            <small>Responded by ${feedback.responded_by} on ${formatDate(feedback.responded_at)}</small>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            showModal('feedback-detail-modal');
+        } else {
+            showNotification('Error loading feedback details: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error loading feedback details: ' + error.message, 'error');
+    }
+}
+
+function showResponseModal() {
+    if (!currentFeedbackId) return;
+    
+    document.getElementById('response-text').value = '';
+    document.getElementById('responded-by').value = 'Management';
+    document.getElementById('is-public').checked = false;
+    
+    showModal('response-modal');
+}
+
+async function handleResponse(e) {
+    e.preventDefault();
+    
+    if (!currentFeedbackId) return;
+    
+    const formData = new FormData(e.target);
+    const responseData = {
+        response_text: formData.get('response_text'),
+        responded_by: formData.get('responded_by'),
+        is_public: formData.get('is_public') === 'on'
+    };
+    
+    try {
+        const response = await fetch(`/api/feedback/${currentFeedbackId}/respond`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(responseData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification('Response sent successfully!', 'success');
+            hideModal('response-modal');
+            hideModal('feedback-detail-modal');
+            loadFeedbackData(); // Refresh the list
+        } else {
+            showNotification('Error sending response: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error sending response: ' + error.message, 'error');
+    }
+}
+
+async function loadAnalytics() {
+    const startDate = document.getElementById('analytics-start-date').value;
+    const endDate = document.getElementById('analytics-end-date').value;
+    
+    try {
+        const params = new URLSearchParams();
+        if (startDate) params.append('start_date', startDate);
+        if (endDate) params.append('end_date', endDate);
+        
+        console.log('Loading analytics with params:', params.toString());
+        const response = await fetch(`/api/feedback/statistics?${params}`);
+        const result = await response.json();
+        
+        console.log('Analytics response:', result);
+        
+        if (result.success) {
+            displayAnalytics(result.data);
+        } else {
+            console.error('Error loading analytics:', result.error);
+            showNotification('Error loading analytics: ' + result.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error loading analytics:', error);
+        showNotification('Error loading analytics: ' + error.message, 'error');
+    }
+}
+
+function displayAnalytics(data) {
+    console.log('Displaying analytics data:', data);
+    
+    // Display analytics summary
+    const summaryContainer = document.getElementById('analytics-summary');
+    if (summaryContainer) {
+        summaryContainer.innerHTML = `
+            <div class="analytics-summary-grid">
+                <div class="summary-card">
+                    <h4>Total Feedback</h4>
+                    <div class="summary-value">${data.total_feedback || 0}</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Average Rating</h4>
+                    <div class="summary-value">${(data.average_ratings?.overall || 0).toFixed(1)}/5</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Response Rate</h4>
+                    <div class="summary-value">${data.response_rate || 0}%</div>
+                </div>
+                <div class="summary-card">
+                    <h4>NPS Score</h4>
+                    <div class="summary-value">${data.nps_score || 0}</div>
+                </div>
+            </div>
+            
+            <div class="detailed-analytics">
+                <div class="analytics-section">
+                    <h4>Rating Breakdown</h4>
+                    <div class="rating-breakdown">
+                        ${Object.entries(data.average_ratings || {}).map(([key, value]) => `
+                            <div class="rating-item">
+                                <span class="rating-label">${key.charAt(0).toUpperCase() + key.slice(1)}:</span>
+                                <div class="rating-stars">
+                                    ${generateStarRating(Math.round(value || 0))}
+                                </div>
+                                <span class="rating-value">${(value || 0).toFixed(1)}/5</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="analytics-section">
+                    <h4>Sentiment Distribution</h4>
+                    <div class="sentiment-grid">
+                        <div class="sentiment-item positive">
+                            <i class="fas fa-smile"></i>
+                            <span class="sentiment-label">Positive</span>
+                            <span class="sentiment-count">${data.sentiment?.positive || 0}</span>
+                        </div>
+                        <div class="sentiment-item neutral">
+                            <i class="fas fa-meh"></i>
+                            <span class="sentiment-label">Neutral</span>
+                            <span class="sentiment-count">${data.sentiment?.neutral || 0}</span>
+                        </div>
+                        <div class="sentiment-item negative">
+                            <i class="fas fa-frown"></i>
+                            <span class="sentiment-label">Negative</span>
+                            <span class="sentiment-count">${data.sentiment?.negative || 0}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analytics-section">
+                    <h4>Category Breakdown</h4>
+                    <div class="category-breakdown">
+                        ${Object.entries(data.category_breakdown || {}).map(([category, count]) => `
+                            <div class="category-item">
+                                <span class="category-name">${category}</span>
+                                <div class="category-bar">
+                                    <div class="category-fill" style="width: ${(count / Math.max(...Object.values(data.category_breakdown || {}))) * 100}%"></div>
+                                </div>
+                                <span class="category-count">${count}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="analytics-section">
+                    <h4>Recent Feedback</h4>
+                    <div class="recent-feedback">
+                        ${(data.recent_feedback || []).map(feedback => `
+                            <div class="recent-item">
+                                <div class="recent-header">
+                                    <span class="customer-name">${feedback.customer_name || 'Anonymous'}</span>
+                                    <div class="recent-rating">${generateStarRating(feedback.overall_rating || 0)}</div>
+                                </div>
+                                <div class="recent-text">${feedback.feedback_text || 'No comment'}</div>
+                                <div class="recent-date">${formatDate(feedback.visit_date)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Create charts with error handling
+    try {
+        if (data.rating_distribution) {
+            createRatingChart(data.rating_distribution);
+        }
+        if (data.sentiment) {
+            createSentimentChart(data.sentiment);
+        }
+        if (data.category_breakdown) {
+            createCategoryChart(data.category_breakdown);
+        }
+        loadTrendsChart();
+    } catch (error) {
+        console.error('Error creating charts:', error);
+        showNotification('Error displaying charts. Please refresh the page.', 'error');
+    }
+}
+
+function createRatingChart(ratingData) {
+    const ctx = document.getElementById('rating-chart');
+    if (!ctx) return;
+    
+    // Destroy existing chart if it exists
+    if (window.ratingChart) {
+        window.ratingChart.destroy();
+    }
+    
+    window.ratingChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['1 Star', '2 Stars', '3 Stars', '4 Stars', '5 Stars'],
+            datasets: [{
+                label: 'Number of Ratings',
+                data: [ratingData['1'], ratingData['2'], ratingData['3'], ratingData['4'], ratingData['5']],
+                backgroundColor: [
+                    '#f44336',
+                    '#ff9800',
+                    '#ffc107',
+                    '#4caf50',
+                    '#2196f3'
+                ],
+                borderColor: [
+                    '#d32f2f',
+                    '#f57c00',
+                    '#ffa000',
+                    '#388e3c',
+                    '#1976d2'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createSentimentChart(sentimentData) {
+    const ctx = document.getElementById('sentiment-chart');
+    if (!ctx) return;
+    
+    // Destroy existing chart if it exists
+    if (window.sentimentChart) {
+        window.sentimentChart.destroy();
+    }
+    
+    window.sentimentChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Positive', 'Neutral', 'Negative'],
+            datasets: [{
+                data: [sentimentData.positive, sentimentData.neutral, sentimentData.negative],
+                backgroundColor: [
+                    '#4caf50',
+                    '#ffc107',
+                    '#f44336'
+                ],
+                borderColor: [
+                    '#388e3c',
+                    '#ffa000',
+                    '#d32f2f'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function createCategoryChart(categoryData) {
+    const ctx = document.getElementById('category-chart');
+    if (!ctx) return;
+    
+    // Destroy existing chart if it exists
+    if (window.categoryChart) {
+        window.categoryChart.destroy();
+    }
+    
+    const labels = Object.keys(categoryData);
+    const data = Object.values(categoryData);
+    
+    window.categoryChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Feedback Count',
+                data: data,
+                backgroundColor: '#667eea',
+                borderColor: '#5a67d8',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+
+async function loadTrendsChart() {
+    try {
+        const response = await fetch('/api/feedback/trends?days=30');
+        const result = await response.json();
+        
+        if (result.success && result.data.length > 0) {
+            createTrendsChart(result.data);
+        }
+    } catch (error) {
+        console.error('Error loading trends:', error);
+    }
+}
+
+function createTrendsChart(trendsData) {
+    const ctx = document.getElementById('trends-chart');
+    if (!ctx) return;
+    
+    // Destroy existing chart if it exists
+    if (window.trendsChart) {
+        window.trendsChart.destroy();
+    }
+    
+    const labels = trendsData.map(item => formatDate(item.date));
+    const ratingData = trendsData.map(item => item.avg_overall_rating || 0);
+    const feedbackData = trendsData.map(item => item.total_feedback || 0);
+    
+    window.trendsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Average Rating',
+                data: ratingData,
+                borderColor: '#4caf50',
+                backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                tension: 0.4,
+                yAxisID: 'y'
+            }, {
+                label: 'Feedback Count',
+                data: feedbackData,
+                borderColor: '#2196f3',
+                backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                tension: 0.4,
+                yAxisID: 'y1'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    min: 0,
+                    max: 5,
+                    title: {
+                        display: true,
+                        text: 'Average Rating'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    min: 0,
+                    title: {
+                        display: true,
+                        text: 'Feedback Count'
+                    },
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                }
+            }
+        }
+    });
+}
+
+async function loadTrendingIssues() {
+    const days = document.getElementById('trend-days')?.value || 7;
+    
+    try {
+        console.log('Loading trending issues for', days, 'days');
+        const response = await fetch(`/api/feedback/trending-issues?days=${days}`);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const result = await response.json();
+        console.log('Trending issues response:', result);
+        
+        if (result.success) {
+            displayTrendingIssues(result.data);
+        } else {
+            console.error('Error loading trending issues:', result.error);
+            showNotification('Error loading trending issues: ' + result.error, 'error');
+            // Show empty state with error message
+            const container = document.getElementById('trending-issues');
+            if (container) {
+                container.innerHTML = '<div class="empty-state">Error loading trending issues. Please try again.</div>';
+            }
+        }
+    } catch (error) {
+        console.error('Error loading trending issues:', error);
+        showNotification('Error loading trending issues: ' + error.message, 'error');
+        // Show empty state with error message
+        const container = document.getElementById('trending-issues');
+        if (container) {
+            container.innerHTML = '<div class="empty-state">Error loading trending issues. Please check your connection and try again.</div>';
+        }
+    }
+}
+
+function displayTrendingIssues(issues) {
+    const container = document.getElementById('trending-issues');
+    
+    if (!container) {
+        console.error('Trending issues container not found');
+        return;
+    }
+    
+    console.log('Displaying trending issues:', issues);
+    
+    if (!issues || issues.length === 0) {
+        container.innerHTML = '<div class="empty-state">No trending issues found for the selected period</div>';
+        return;
+    }
+    
+    container.innerHTML = issues.map(issue => `
+        <div class="trending-issue">
+            <div class="issue-icon">
+                <i class="${issue.icon || 'fas fa-exclamation-triangle'}"></i>
+            </div>
+            <div class="issue-content">
+                <h4>${issue.category_name || 'Unknown Category'}</h4>
+                <div class="issue-stats">
+                    <span class="issue-count">${issue.count || 0} complaints</span>
+                    <span class="issue-rating">Avg: ${(issue.avg_rating || 0).toFixed(1)}/5</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function loadStaffFeedback() {
+    const staffMember = document.getElementById('staff-member-filter')?.value;
+    const startDate = document.getElementById('staff-start-date').value;
+    const endDate = document.getElementById('staff-end-date').value;
+    
+    try {
+        const params = new URLSearchParams();
+        if (staffMember) params.append('staff_member', staffMember);
+        if (startDate) params.append('start_date', startDate);
+        if (endDate) params.append('end_date', endDate);
+        
+        const response = await fetch(`/api/feedback/staff-feedback?${params}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            displayStaffFeedback(result.data);
+        } else {
+            showNotification('Error loading staff feedback: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error loading staff feedback: ' + error.message, 'error');
+    }
+}
+
+function displayStaffFeedback(staffData) {
+    const container = document.getElementById('staff-feedback-grid');
+    
+    if (staffData.length === 0) {
+        container.innerHTML = '<div class="empty-state">No staff feedback found</div>';
+        return;
+    }
+    
+    container.innerHTML = staffData.map(staff => `
+        <div class="staff-feedback-card">
+            <div class="staff-header">
+                <h4>${staff.staff_member}</h4>
+                <div class="staff-rating">
+                    ${generateStarRating(Math.round(staff.avg_rating || 0))}
+                    <span class="rating-text">${(staff.avg_rating || 0).toFixed(1)}/5</span>
+                </div>
+            </div>
+            
+            <div class="staff-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Mentions</span>
+                    <span class="stat-value">${staff.total_mentions}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Service Rating</span>
+                    <span class="stat-value">${(staff.avg_service_rating || 0).toFixed(1)}/5</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Positive</span>
+                    <span class="stat-value positive">${staff.positive_mentions}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Negative</span>
+                    <span class="stat-value negative">${staff.negative_mentions}</span>
+                </div>
+            </div>
+            
+            <div class="staff-performance">
+                <div class="performance-bar">
+                    <div class="performance-fill" style="width: ${(staff.avg_rating / 5) * 100}%"></div>
+                </div>
+                <div class="performance-label">
+                    ${staff.avg_rating >= 4 ? 'Excellent' : staff.avg_rating >= 3 ? 'Good' : staff.avg_rating >= 2 ? 'Average' : 'Needs Improvement'}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+    
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    document.getElementById(tabName).classList.add('active');
+    
+    currentTab = tabName;
+    
+    // Load data for the active tab
+    switch (tabName) {
+        case 'analytics':
+            loadAnalytics();
+            break;
+        case 'trending':
+            loadTrendingIssues();
+            break;
+        case 'staff-feedback':
+            loadStaffFeedback();
+            break;
+    }
+}
+
+function showModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+}
+
+function hideModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <span class="notification-message">${message}</span>
+            <button class="notification-close">&times;</button>
+        </div>
+    `;
+
+    // Add to page
+    document.body.appendChild(notification);
+
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 5000);
+
+    // Close button handler
+    notification.querySelector('.notification-close').addEventListener('click', () => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    });
+}
+
+async function exportFeedback() {
+    try {
+        const response = await fetch('/api/feedback/export?format=csv');
+        const blob = await response.blob();
+        
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'feedback_export.csv';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        showNotification('Feedback data exported successfully!', 'success');
+    } catch (error) {
+        showNotification('Error exporting data: ' + error.message, 'error');
+    }
+}
+</script>
+
+<style>
+/* Customer Feedback Styles */
+.feedback-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.feedback-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.header-content h1 {
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.header-content p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.stat-content h3 {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.stat-change {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.tab-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+}
+
+.tab-nav {
+    display: flex;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 1.5rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #666;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.tab-btn:hover {
+    background: rgba(102, 126, 234, 0.1);
+    color: #333;
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.tab-content {
+    display: none;
+    padding: 2rem;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.content-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.filters, .date-filters, .trend-filters, .staff-filters {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 2rem;
+}
+
+.feedback-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.feedback-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    border-color: #667eea;
+}
+
+.feedback-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.customer-info h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.feedback-id {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.star-rating {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.star-filled {
+    color: #ffc107;
+}
+
+.star-empty {
+    color: #e0e0e0;
+}
+
+.feedback-content {
+    margin-bottom: 1.5rem;
+}
+
+.feedback-category {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #667eea;
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+
+.feedback-text {
+    color: #333;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.feedback-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.feedback-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.feedback-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.feedback-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.status-new {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-responded {
+    background: #d4edda;
+    color: #155724;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+    font-size: 1.1rem;
+    grid-column: 1 / -1;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.analytics-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    position: relative;
+    height: 300px;
+}
+
+.analytics-card h3 {
+    margin-bottom: 1rem;
+    color: #333;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.analytics-card canvas {
+    max-height: 250px;
+}
+
+.analytics-summary {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-top: 2rem;
+}
+
+.analytics-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.summary-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.summary-card h4 {
+    color: #666;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.summary-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #333;
+}
+
+.detailed-analytics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.analytics-section {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 2rem;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.analytics-section h4 {
+    color: #333;
+    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.rating-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.rating-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.rating-label {
+    min-width: 80px;
+    font-weight: 500;
+    color: #333;
+}
+
+.rating-stars {
+    flex: 1;
+}
+
+.rating-value {
+    font-weight: 600;
+    color: #666;
+    min-width: 40px;
+}
+
+.sentiment-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.sentiment-item {
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sentiment-item.positive {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4caf50;
+}
+
+.sentiment-item.neutral {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+}
+
+.sentiment-item.negative {
+    background: rgba(244, 67, 54, 0.1);
+    color: #f44336;
+}
+
+.sentiment-item i {
+    font-size: 2rem;
+}
+
+.sentiment-label {
+    font-weight: 500;
+    color: #333;
+}
+
+.sentiment-count {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.category-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.category-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.category-name {
+    min-width: 120px;
+    font-weight: 500;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.category-bar {
+    flex: 1;
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.category-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    transition: width 0.3s ease;
+}
+
+.category-count {
+    min-width: 30px;
+    text-align: right;
+    font-weight: 600;
+    color: #666;
+}
+
+.recent-feedback {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.recent-item {
+    padding: 1rem;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 8px;
+    border-left: 3px solid #667eea;
+}
+
+.recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.customer-name {
+    font-weight: 600;
+    color: #333;
+}
+
+.recent-rating {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.recent-text {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+}
+
+.recent-date {
+    font-size: 0.8rem;
+    color: #999;
+}
+
+.staff-feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.staff-feedback-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.staff-feedback-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.staff-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.staff-header h4 {
+    color: #333;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.staff-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.staff-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.stat-value.positive {
+    color: #4caf50;
+}
+
+.stat-value.negative {
+    color: #f44336;
+}
+
+.staff-performance {
+    text-align: center;
+}
+
+.performance-bar {
+    width: 100%;
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.performance-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #4caf50, #45a049);
+    transition: width 0.3s ease;
+}
+
+.performance-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #666;
+}
+
+.trending-issues {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.trending-issue {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.trending-issue:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.issue-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.issue-content h4 {
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.issue-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+/* Modal Styles */
+.modal {
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-header {
+    padding: 2rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    border-radius: 20px 20px 0 0;
+}
+
+.modal-header h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.modal-body {
+    padding: 2rem;
+}
+
+.modal-footer {
+    padding: 1.5rem 2rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 0 0 20px 20px;
+}
+
+.close {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #666;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.close:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.feedback-detail {
+    max-width: 100%;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.overall-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.rating-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.customer-details, .detailed-ratings, .feedback-comments, .management-response {
+    margin-bottom: 2rem;
+}
+
+.customer-details h5, .detailed-ratings h5, .feedback-comments h5, .management-response h5 {
+    color: #333;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.rating-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.rating-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+}
+
+.management-response {
+    background: rgba(102, 126, 234, 0.05);
+    padding: 1.5rem;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    background: white;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: auto;
+}
+
+/* Notification Styles */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 3000;
+    max-width: 400px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: slideInRight 0.3s ease;
+}
+
+.notification-success {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.notification-error {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+    color: white;
+}
+
+.notification-warning {
+    background: linear-gradient(135deg, #FF9800, #F57C00);
+    color: white;
+}
+
+.notification-info {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+    color: white;
+}
+
+.notification-content {
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-left: 1rem;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .feedback-container {
+        padding: 1rem;
+    }
+    
+    .feedback-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .header-actions {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .tab-nav {
+        flex-wrap: wrap;
+    }
+    
+    .tab-btn {
+        flex: none;
+        min-width: 120px;
+    }
+    
+    .feedback-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .content-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+    
+    .filters, .date-filters, .trend-filters, .staff-filters {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .trending-issues {
+        grid-template-columns: 1fr;
+    }
+    
+    .feedback-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .feedback-footer {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+    
+    .detail-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .rating-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+
+<script>
+// Feedback Analytics JavaScript
+let feedbackCharts = {};
+
+function initFeedbackAnalytics() {
+    loadFeedbackAnalytics();
+    
+    const periodSelect = document.getElementById('feedback-period');
+    if (periodSelect) {
+        periodSelect.addEventListener('change', loadFeedbackAnalytics);
+    }
+}
+
+async function loadFeedbackAnalytics() {
+    try {
+        // Load feedback statistics
+        const statsResp = await fetch('/api/feedback/statistics');
+        const statsData = await statsResp.json();
+        
+        if (statsData.success && statsData.data) {
+            document.getElementById('feedback-avg-rating').textContent = 
+                (statsData.data.average_rating || 0).toFixed(1);
+            document.getElementById('feedback-total-count').textContent = 
+                statsData.data.total_feedback || 0;
+            document.getElementById('feedback-response-rate').textContent = 
+                ((statsData.data.responded_count / statsData.data.total_feedback * 100) || 0).toFixed(0) + '%';
+            
+            const satisfaction = ((statsData.data.rating_distribution['5'] + statsData.data.rating_distribution['4']) / 
+                statsData.data.total_feedback * 100) || 0;
+            document.getElementById('feedback-satisfaction').textContent = satisfaction.toFixed(0) + '%';
+            
+            // Update charts
+            updateFeedbackRatingChart(statsData.data.rating_distribution);
+            updateFeedbackCategoryChart(statsData.data.category_breakdown);
+        }
+        
+        // Load feedback trends
+        const trendsResp = await fetch('/api/feedback/trends?days=30');
+        const trendsData = await trendsResp.json();
+        if (trendsData.success) {
+            updateFeedbackTrendChart(trendsData.data);
+        }
+        
+        // Mock sentiment data
+        updateFeedbackSentimentChart();
+        
+    } catch (error) {
+        console.error('Error loading feedback analytics:', error);
+    }
+}
+
+function updateFeedbackRatingChart(ratingDist) {
+    const ctx = document.getElementById('feedback-rating-chart');
+    if (!ctx) return;
+    
+    if (feedbackCharts.rating) {
+        feedbackCharts.rating.destroy();
+    }
+    
+    feedbackCharts.rating = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['5 Star', '4 Star', '3 Star', '2 Star', '1 Star'],
+            datasets: [{
+                label: 'Count',
+                data: [
+                    ratingDist['5'] || 0,
+                    ratingDist['4'] || 0,
+                    ratingDist['3'] || 0,
+                    ratingDist['2'] || 0,
+                    ratingDist['1'] || 0
+                ],
+                backgroundColor: ['#4CAF50', '#8BC34A', '#FFC107', '#FF9800', '#E91E63'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
+
+function updateFeedbackTrendChart(trendsData) {
+    const ctx = document.getElementById('feedback-trend-chart');
+    if (!ctx) return;
+    
+    if (feedbackCharts.trend) {
+        feedbackCharts.trend.destroy();
+    }
+    
+    feedbackCharts.trend = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: trendsData.map(d => d.date),
+            datasets: [{
+                label: 'Feedback Count',
+                data: trendsData.map(d => d.count),
+                borderColor: '#2196F3',
+                backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}
+
+function updateFeedbackCategoryChart(categoryData) {
+    const ctx = document.getElementById('feedback-category-chart');
+    if (!ctx) return;
+    
+    if (feedbackCharts.category) {
+        feedbackCharts.category.destroy();
+    }
+    
+    const categories = Object.keys(categoryData || {});
+    const values = Object.values(categoryData || {});
+    
+    feedbackCharts.category = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: categories,
+            datasets: [{
+                data: values,
+                backgroundColor: ['#667eea', '#4CAF50', '#FF9800', '#E91E63', '#2196F3', '#9C27B0'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+function updateFeedbackSentimentChart() {
+    const ctx = document.getElementById('feedback-sentiment-chart');
+    if (!ctx) return;
+    
+    if (feedbackCharts.sentiment) {
+        feedbackCharts.sentiment.destroy();
+    }
+    
+    // Mock sentiment data
+    feedbackCharts.sentiment = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Positive', 'Neutral', 'Negative'],
+            datasets: [{
+                data: [65, 25, 10],
+                backgroundColor: ['#4CAF50', '#FF9800', '#E91E63'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+// Initialize feedback analytics when page loads
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(initFeedbackAnalytics, 2000);
+    });
+} else {
+    setTimeout(initFeedbackAnalytics, 2000);
+}
+</script>

@@ -1,0 +1,1105 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Restaurant Billing System{% endblock %}
+
+{% block content %}
+<div class="reports-dashboard">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-chart-bar"></i> Business Reports</h1>
+        <div class="report-actions">
+            <button class="btn btn-primary" id="generate-report">
+                <i class="fas fa-file-pdf"></i> Generate PDF
+            </button>
+            <button class="btn btn-secondary" id="export-data">
+                <i class="fas fa-download"></i> Export Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Report Filters -->
+    <div class="report-filters">
+        <div class="filter-group">
+            <label for="report-type">Report Type</label>
+            <select id="report-type">
+                <option value="sales">Sales Report</option>
+                <option value="inventory">Inventory Report</option>
+                <option value="financial">Financial Report</option>
+                <option value="customer">Customer Analysis</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="date-range">Date Range</label>
+            <select id="date-range">
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="quarter">This Quarter</option>
+                <option value="year">This Year</option>
+                <option value="custom">Custom Range</option>
+            </select>
+        </div>
+        <div class="filter-group" id="custom-dates" style="display: none;">
+            <label for="start-date">From</label>
+            <input type="date" id="start-date">
+            <label for="end-date">To</label>
+            <input type="date" id="end-date">
+        </div>
+        <button class="btn btn-primary" id="load-report">
+            <i class="fas fa-search"></i> Load Report
+        </button>
+    </div>
+
+    <!-- Report Summary Cards -->
+    <div class="report-summary" id="report-summary">
+        <div class="summary-card">
+            <div class="card-icon">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <div class="card-content">
+                <h3>Total Revenue</h3>
+                <div class="card-value" id="total-revenue">₹0</div>
+                <div class="card-change positive" id="revenue-change">+0%</div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="card-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="card-content">
+                <h3>Total Orders</h3>
+                <div class="card-value" id="total-orders">0</div>
+                <div class="card-change positive" id="orders-change">+0%</div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="card-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="card-content">
+                <h3>Average Order Value</h3>
+                <div class="card-value" id="avg-order-value">₹0</div>
+                <div class="card-change positive" id="aov-change">+0%</div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="card-icon">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <div class="card-content">
+                <h3>Profit Margin</h3>
+                <div class="card-value" id="profit-margin">0%</div>
+                <div class="card-change positive" id="margin-change">+0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3>Sales Trend</h3>
+                <div class="chart-controls">
+                    <button class="chart-btn active" data-period="daily">Daily</button>
+                    <button class="chart-btn" data-period="weekly">Weekly</button>
+                    <button class="chart-btn" data-period="monthly">Monthly</button>
+                </div>
+            </div>
+            <div class="chart-content">
+                <canvas id="sales-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3>Top Selling Items</h3>
+            </div>
+            <div class="chart-content">
+                <canvas id="items-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Tables -->
+    <div class="report-tables">
+        <!-- Sales Report Table -->
+        <div class="table-container" id="sales-table-container">
+            <div class="table-header">
+                <h3>Sales Details</h3>
+                <button class="btn btn-sm btn-secondary" id="export-sales">
+                    <i class="fas fa-file-excel"></i> Export
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-tbody">
+                        <tr>
+                            <td colspan="7" class="no-data">No data available for selected period</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Inventory Report Table -->
+        <div class="table-container" id="inventory-table-container" style="display: none;">
+            <div class="table-header">
+                <h3>Inventory Status</h3>
+                <button class="btn btn-sm btn-secondary" id="export-inventory">
+                    <i class="fas fa-file-excel"></i> Export
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Current Stock</th>
+                            <th>Minimum Stock</th>
+                            <th>Status</th>
+                            <th>Value</th>
+                            <th>Supplier</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-tbody">
+                        <tr>
+                            <td colspan="6" class="no-data">No inventory data available</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Financial Report Table -->
+        <div class="table-container" id="financial-table-container" style="display: none;">
+            <div class="table-header">
+                <h3>Financial Summary</h3>
+                <button class="btn btn-sm btn-secondary" id="export-financial">
+                    <i class="fas fa-file-excel"></i> Export
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Revenue</th>
+                            <th>Cost</th>
+                            <th>Profit</th>
+                            <th>Margin %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="financial-tbody">
+                        <tr>
+                            <td colspan="5" class="no-data">No financial data available</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customer Analysis Table -->
+        <div class="table-container" id="customer-table-container" style="display: none;">
+            <div class="table-header">
+                <h3>Customer Analysis</h3>
+                <button class="btn btn-sm btn-secondary" id="export-customer">
+                    <i class="fas fa-file-excel"></i> Export
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Total Orders</th>
+                            <th>Total Spent</th>
+                            <th>Avg Order Value</th>
+                            <th>Last Visit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customer-tbody">
+                        <tr>
+                            <td colspan="6" class="no-data">No customer data available</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let salesChart = null;
+let itemsChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupEventListeners();
+    loadDefaultReport();
+    initializeCharts();
+});
+
+function setupEventListeners() {
+    // Report type change
+    document.getElementById('report-type').addEventListener('change', handleReportTypeChange);
+    
+    // Date range change
+    document.getElementById('date-range').addEventListener('change', handleDateRangeChange);
+    
+    // Load report button
+    document.getElementById('load-report').addEventListener('click', loadReport);
+    
+    // Chart period buttons
+    document.querySelectorAll('.chart-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            updateSalesChart(this.dataset.period);
+        });
+    });
+    
+    // Export buttons
+    document.getElementById('generate-report').addEventListener('click', generatePDFReport);
+    document.getElementById('export-data').addEventListener('click', exportData);
+}
+
+function handleReportTypeChange() {
+    const reportType = document.getElementById('report-type').value;
+    
+    // Hide all table containers
+    document.querySelectorAll('.table-container').forEach(container => {
+        container.style.display = 'none';
+    });
+    
+    // Show relevant table
+    document.getElementById(`${reportType}-table-container`).style.display = 'block';
+}
+
+function handleDateRangeChange() {
+    const dateRange = document.getElementById('date-range').value;
+    const customDates = document.getElementById('custom-dates');
+    
+    if (dateRange === 'custom') {
+        customDates.style.display = 'flex';
+    } else {
+        customDates.style.display = 'none';
+    }
+}
+
+function loadDefaultReport() {
+    // Load today's sales report by default
+    document.getElementById('report-type').value = 'sales';
+    document.getElementById('date-range').value = 'today';
+    loadReport();
+    updateItemsChart();
+}
+
+function loadReport() {
+    const reportType = document.getElementById('report-type').value;
+    const dateRange = document.getElementById('date-range').value;
+    const startDate = document.getElementById('start-date').value;
+    const endDate = document.getElementById('end-date').value;
+    
+    // Show loading state
+    const loadBtn = document.getElementById('load-report');
+    const originalText = loadBtn.innerHTML;
+    loadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+    loadBtn.disabled = true;
+    
+    let apiUrl = `/api/reports/${reportType}?period=${dateRange}`;
+    if (dateRange === 'custom' && startDate && endDate) {
+        apiUrl += `&start_date=${startDate}&end_date=${endDate}`;
+    }
+    
+    fetch(apiUrl)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                switch(reportType) {
+                    case 'sales':
+                        displaySalesReport(data.data, data.summary);
+                        break;
+                    case 'inventory':
+                        displayInventoryReport(data.data, data.summary);
+                        break;
+                    case 'financial':
+                        displayFinancialReport(data.data, data.summary);
+                        break;
+                    case 'customers':
+                        displayCustomerReport(data.data, data.summary);
+                        break;
+                }
+                updateSummaryCards(data.summary, reportType);
+            } else {
+                alert('Error loading report: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading report. Please try again.');
+        })
+        .finally(() => {
+            loadBtn.innerHTML = originalText;
+            loadBtn.disabled = false;
+        });
+}
+
+function displaySalesReport(data, summary) {
+    const tbody = document.getElementById('sales-tbody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="no-data">No sales data available for selected period</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = data.map(order => `
+        <tr>
+            <td>${order.date}</td>
+            <td>${order.order_number}</td>
+            <td>${order.customer}</td>
+            <td>${order.items}</td>
+            <td>₹${parseFloat(order.total_amount).toFixed(2)}</td>
+            <td>${order.payment_method || 'Cash'}</td>
+            <td><span class="status-badge good">${order.order_status || 'Completed'}</span></td>
+        </tr>
+    `).join('');
+}
+
+function displayInventoryReport(data, summary) {
+    const tbody = document.getElementById('inventory-tbody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="no-data">No inventory data available</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = data.map(item => {
+        const status = item.current_stock <= item.minimum_stock * 0.5 ? 'critical' : 
+                      item.current_stock <= item.minimum_stock ? 'low' : 'good';
+        const statusText = status === 'critical' ? 'Critical' : 
+                          status === 'low' ? 'Low Stock' : 'Good';
+        
+        return `
+            <tr>
+                <td>${item.ingredient_name}</td>
+                <td>${item.current_stock} ${item.unit}</td>
+                <td>${item.minimum_stock} ${item.unit}</td>
+                <td><span class="status-badge ${status}">${statusText}</span></td>
+                <td>₹${(item.current_stock * item.cost_per_unit).toFixed(2)}</td>
+                <td>${item.supplier}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function displayFinancialReport(data, summary) {
+    const tbody = document.getElementById('financial-tbody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="no-data">No financial data available</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = data.map(item => `
+        <tr>
+            <td>${item.category}</td>
+            <td>₹${parseFloat(item.revenue).toFixed(2)}</td>
+            <td>₹${parseFloat(item.cost).toFixed(2)}</td>
+            <td>₹${parseFloat(item.profit).toFixed(2)}</td>
+            <td>${parseFloat(item.margin_percent).toFixed(1)}%</td>
+        </tr>
+    `).join('');
+}
+
+function displayCustomerReport(data, summary) {
+    const tbody = document.getElementById('customer-tbody');
+    
+    if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="no-data">No customer data available</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = data.map(customer => `
+        <tr>
+            <td>${customer.customer_name}</td>
+            <td>${customer.customer_phone}</td>
+            <td>${customer.total_orders}</td>
+            <td>₹${parseFloat(customer.total_spent).toFixed(2)}</td>
+            <td>₹${parseFloat(customer.avg_order_value).toFixed(2)}</td>
+            <td>${customer.last_visit}</td>
+        </tr>
+    `).join('');
+}
+
+function loadSalesReport(period) {
+    // This function is now handled by loadReport()
+    loadReport();
+}
+
+function loadInventoryReport() {
+    // This function is now handled by loadReport()
+    document.getElementById('report-type').value = 'inventory';
+    loadReport();
+}
+
+function loadFinancialReport(period) {
+    // This function is now handled by loadReport()
+    document.getElementById('report-type').value = 'financial';
+    loadReport();
+}
+
+function loadCustomerReport(period) {
+    // This function is now handled by loadReport()
+    document.getElementById('report-type').value = 'customers';
+    loadReport();
+}
+
+function updateSummaryCards(summary, reportType) {
+    if (reportType === 'sales') {
+        document.getElementById('total-revenue').textContent = `₹${parseFloat(summary.total_revenue || 0).toFixed(2)}`;
+        document.getElementById('total-orders').textContent = summary.total_orders || 0;
+        document.getElementById('avg-order-value').textContent = `₹${parseFloat(summary.avg_order_value || 0).toFixed(2)}`;
+        document.getElementById('profit-margin').textContent = '0%'; // Will be calculated separately
+    } else if (reportType === 'inventory') {
+        document.getElementById('total-revenue').textContent = `₹${parseFloat(summary.total_value || 0).toFixed(2)}`;
+        document.getElementById('total-orders').textContent = summary.total_items || 0;
+        document.getElementById('avg-order-value').textContent = summary.low_stock_count || 0;
+        document.getElementById('profit-margin').textContent = summary.critical_count || 0;
+    } else if (reportType === 'financial') {
+        document.getElementById('total-revenue').textContent = `₹${parseFloat(summary.total_revenue || 0).toFixed(2)}`;
+        document.getElementById('total-orders').textContent = `₹${parseFloat(summary.total_cost || 0).toFixed(2)}`;
+        document.getElementById('avg-order-value').textContent = `₹${parseFloat(summary.total_profit || 0).toFixed(2)}`;
+        document.getElementById('profit-margin').textContent = `${parseFloat(summary.overall_margin || 0).toFixed(1)}%`;
+    } else if (reportType === 'customers') {
+        document.getElementById('total-revenue').textContent = `₹${parseFloat(summary.total_spent || 0).toFixed(2)}`;
+        document.getElementById('total-orders').textContent = summary.total_customers || 0;
+        document.getElementById('avg-order-value').textContent = `₹${parseFloat(summary.avg_customer_value || 0).toFixed(2)}`;
+        document.getElementById('profit-margin').textContent = '0%';
+    }
+}
+
+function initializeCharts() {
+    // Sales Chart
+    const salesCtx = document.getElementById('sales-chart');
+    if (!salesCtx) return;
+    
+    salesChart = new Chart(salesCtx.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Sales',
+                data: [1200, 1900, 3000, 5000, 2000, 3000, 4500],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#667eea',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 12,
+                            weight: '600'
+                        },
+                        padding: 15
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    titleFont: {
+                        size: 14,
+                        weight: 'bold'
+                    },
+                    bodyFont: {
+                        size: 13
+                    },
+                    callbacks: {
+                        label: function(context) {
+                            return 'Sales: ₹' + context.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        },
+                        font: {
+                            size: 11
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        font: {
+                            size: 11
+                        }
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+    
+    // Items Chart
+    const itemsCtx = document.getElementById('items-chart');
+    if (!itemsCtx) return;
+    
+    itemsChart = new Chart(itemsCtx.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Chicken Biryani', 'Margherita Pizza', 'Caesar Salad', 'Pasta', 'Others'],
+            datasets: [{
+                data: [30, 25, 20, 15, 10],
+                backgroundColor: [
+                    '#667eea',
+                    '#4CAF50',
+                    '#FF9800',
+                    '#E91E63',
+                    '#9C27B0'
+                ],
+                borderWidth: 3,
+                borderColor: '#fff',
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 1.2,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            size: 11,
+                            weight: '500'
+                        },
+                        padding: 12,
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    titleFont: {
+                        size: 14,
+                        weight: 'bold'
+                    },
+                    bodyFont: {
+                        size: 13
+                    },
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.parsed || 0;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return label + ': ' + value + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateSalesChart(period) {
+    fetch(`/api/reports/chart_data?type=sales&period=${period}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && salesChart) {
+                const chartData = data.data;
+                const labels = chartData.map(item => {
+                    if (period === 'daily') return item.date;
+                    if (period === 'weekly') return item.week;
+                    if (period === 'monthly') return item.month;
+                    return item.date;
+                });
+                const values = chartData.map(item => item.amount || 0);
+                
+                salesChart.data.labels = labels;
+                salesChart.data.datasets[0].data = values;
+                salesChart.update();
+            }
+        })
+        .catch(error => console.error('Error updating chart:', error));
+}
+
+function updateItemsChart() {
+    fetch('/api/reports/chart_data?type=items')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && itemsChart) {
+                const chartData = data.data;
+                const labels = chartData.map(item => item.name);
+                const values = chartData.map(item => item.quantity);
+                
+                itemsChart.data.labels = labels;
+                itemsChart.data.datasets[0].data = values;
+                itemsChart.update();
+            }
+        })
+        .catch(error => console.error('Error updating items chart:', error));
+}
+
+function generatePDFReport() {
+    const reportType = document.getElementById('report-type').value;
+    const dateRange = document.getElementById('date-range').value;
+    const startDate = document.getElementById('start-date').value;
+    const endDate = document.getElementById('end-date').value;
+    
+    const btn = document.getElementById('generate-report');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
+    btn.disabled = true;
+    
+    let url = `/api/reports/generate_pdf?type=${reportType}&period=${dateRange}`;
+    if (dateRange === 'custom' && startDate && endDate) {
+        url += `&start_date=${startDate}&end_date=${endDate}`;
+    }
+    
+    // Use fetch to download as blob - works reliably across browsers
+    fetch(url)
+        .then(response => {
+            if (!response.ok) throw new Error('PDF generation failed');
+            return response.blob();
+        })
+        .then(blob => {
+            const blobUrl = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = `${reportType}_report_${dateRange}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(blobUrl);
+        })
+        .catch(error => {
+            console.error('PDF error:', error);
+            alert('Error generating PDF. Please try again.');
+        })
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+}
+
+function exportData() {
+    const reportType = document.getElementById('report-type').value;
+    const dateRange = document.getElementById('date-range').value;
+    
+    const btn = document.getElementById('export-data');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+    btn.disabled = true;
+    
+    // Make container temporarily visible to read table
+    const tableContainer = document.getElementById(`${reportType}-table-container`);
+    if (!tableContainer) {
+        alert('No data to export');
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        return;
+    }
+    
+    const wasHidden = tableContainer.style.display === 'none';
+    if (wasHidden) tableContainer.style.display = 'block';
+    
+    const table = tableContainer.querySelector('table');
+    
+    if (table) {
+        const csv = tableToCSV(table);
+        downloadCSV(csv, `${reportType}_report_${dateRange}.csv`);
+    } else {
+        alert('No data to export');
+    }
+    
+    if (wasHidden) tableContainer.style.display = 'none';
+    
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+}
+
+function tableToCSV(table) {
+    const rows = table.querySelectorAll('tr');
+    const csv = [];
+    
+    rows.forEach(row => {
+        const cols = row.querySelectorAll('th, td');
+        const rowData = [];
+        cols.forEach(col => {
+            // Clean up the text content
+            let text = col.textContent.trim();
+            // Remove status badge styling, keep just the text
+            if (col.querySelector('.status-badge')) {
+                text = col.querySelector('.status-badge').textContent.trim();
+            }
+            // Escape quotes and wrap in quotes if contains comma
+            if (text.includes(',') || text.includes('"')) {
+                text = '"' + text.replace(/"/g, '""') + '"';
+            }
+            rowData.push(text);
+        });
+        csv.push(rowData.join(','));
+    });
+    
+    return csv.join('\n');
+}
+
+function downloadCSV(csv, filename) {
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+</script>
+
+<style>
+.reports-dashboard {
+    padding: 2rem;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.report-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.report-filters {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filter-group label {
+    font-weight: 500;
+    color: #333;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    min-width: 150px;
+}
+
+#custom-dates {
+    display: flex;
+    gap: 1rem;
+    align-items: end;
+}
+
+.report-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.summary-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.card-icon {
+    font-size: 2rem;
+    color: #007bff;
+    opacity: 0.8;
+}
+
+.card-content h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.card-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+    color: #333;
+}
+
+.card-change {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.card-change.positive {
+    color: #28a745;
+}
+
+.card-change.negative {
+    color: #dc3545;
+}
+
+.charts-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+    min-height: 400px;
+}
+
+.chart-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 2px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+}
+
+.chart-header h3 {
+    margin: 0;
+    color: #333;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chart-btn {
+    padding: 0.4rem 1rem;
+    border: 2px solid #ddd;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.chart-btn:hover {
+    border-color: #007bff;
+    color: #007bff;
+}
+
+.chart-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: #667eea;
+}
+
+.chart-content {
+    padding: 1.5rem;
+    height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chart-content canvas {
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.report-tables {
+    margin-top: 2rem;
+}
+
+.table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.table-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table-header h3 {
+    margin: 0;
+    color: #333;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.report-table th,
+.report-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.report-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+.no-data {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-badge.good {
+    background: #28a745;
+    color: white;
+}
+
+.status-badge.low {
+    background: #ffc107;
+    color: #212529;
+}
+
+.btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+    .charts-section {
+        grid-template-columns: 1fr;
+    }
+    
+    .chart-container {
+        min-height: 350px;
+    }
+    
+    .chart-content {
+        height: 300px;
+        padding: 1rem;
+    }
+    
+    .report-filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    
+    .filter-group {
+        width: 100%;
+    }
+    
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+    }
+    
+    #custom-dates {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .dashboard-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .report-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+    
+    .report-actions .btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}

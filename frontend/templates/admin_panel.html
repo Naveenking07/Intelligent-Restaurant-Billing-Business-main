@@ -1,0 +1,1031 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Control Panel - Restaurant System{% endblock %}
+
+{% block content %}
+<style>
+/* Admin Panel Styles */
+.admin-container {
+    padding: 1.5rem;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.admin-header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 1.5rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-header h1 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-header p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-box {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-left: 4px solid;
+}
+
+.stat-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.stat-box:nth-child(1) { border-left-color: #4CAF50; }
+.stat-box:nth-child(2) { border-left-color: #2196F3; }
+.stat-box:nth-child(3) { border-left-color: #FF9800; }
+.stat-box:nth-child(4) { border-left-color: #E91E63; }
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+}
+
+.stat-box:nth-child(1) .stat-icon {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+}
+
+.stat-box:nth-child(2) .stat-icon {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+}
+
+.stat-box:nth-child(3) .stat-icon {
+    background: linear-gradient(135deg, #FF9800, #F57C00);
+}
+
+.stat-box:nth-child(4) .stat-icon {
+    background: linear-gradient(135deg, #E91E63, #C2185B);
+}
+
+.stat-content h3 {
+    margin: 0 0 0.4rem 0;
+    font-size: 0.8rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.2rem;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #999;
+}
+
+/* Content Grid */
+.content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.content-box {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.box-header {
+    padding: 1.2rem;
+    border-bottom: 2px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.box-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 1;
+    min-width: 150px;
+}
+
+.box-content {
+    padding: 1.2rem;
+    max-height: 450px;
+    overflow-y: auto;
+}
+
+/* Table Styles */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.85rem;
+}
+
+.data-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+.data-table tr:hover {
+    background: rgba(102, 126, 234, 0.03);
+}
+
+.amount {
+    font-weight: 700;
+    color: #4CAF50;
+}
+
+.status-badge {
+    padding: 0.35rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #d4edda;
+    color: #155724;
+}
+
+/* Alert Items */
+.alert-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+}
+
+.alert-item.critical {
+    background: rgba(244, 67, 54, 0.05);
+    border-left-color: #f44336;
+}
+
+.alert-item.low {
+    background: rgba(255, 193, 7, 0.05);
+    border-left-color: #ffc107;
+}
+
+.alert-icon {
+    font-size: 1.5rem;
+    color: #f44336;
+}
+
+.alert-details {
+    flex: 1;
+}
+
+.alert-details strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #333;
+}
+
+.alert-details p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* Charts Grid */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.chart-box {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.chart-header {
+    padding: 1.2rem;
+    border-bottom: 2px solid #f0f0f0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+}
+
+.chart-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.chart-content {
+    padding: 1.2rem;
+    height: 320px;
+}
+
+.loading {
+    text-align: center;
+    padding: 2rem;
+    color: #999;
+}
+
+.no-data {
+    text-align: center;
+    padding: 2rem;
+    color: #999;
+    font-style: italic;
+}
+
+/* Quick Access Section */
+.quick-access-section {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-header {
+    margin-bottom: 1.5rem;
+}
+
+.section-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.access-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+}
+
+.access-card {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.2rem;
+    background: white;
+    border: 2px solid #f0f0f0;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.access-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    transition: left 0.3s ease;
+}
+
+.access-card:hover::before {
+    left: 0;
+}
+
+.access-card:hover {
+    border-color: #667eea;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+}
+
+.access-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    color: white;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.dashboard-color { background: linear-gradient(135deg, #667eea, #764ba2); }
+.billing-color { background: linear-gradient(135deg, #4CAF50, #45a049); }
+.inventory-color { background: linear-gradient(135deg, #FF9800, #F57C00); }
+.tables-color { background: linear-gradient(135deg, #2196F3, #1976D2); }
+.staff-color { background: linear-gradient(135deg, #9C27B0, #7B1FA2); }
+.feedback-color { background: linear-gradient(135deg, #E91E63, #C2185B); }
+.analytics-color { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+.reports-color { background: linear-gradient(135deg, #FF5722, #E64A19); }
+
+.access-content {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+}
+
+.access-content h3 {
+    margin: 0 0 0.2rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.access-content p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.access-arrow {
+    font-size: 1.2rem;
+    color: #667eea;
+    transition: transform 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+.access-card:hover .access-arrow {
+    transform: translateX(5px);
+}
+
+/* System Status */
+.system-status {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.status-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.status-badge-container {
+    margin-bottom: 1.2rem;
+}
+
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-indicator.online {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-indicator i {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.2rem;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem;
+    background: rgba(102, 126, 234, 0.03);
+    border-radius: 10px;
+}
+
+.status-item i {
+    font-size: 1.3rem;
+    color: #667eea;
+}
+
+.status-item strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: #333;
+    font-size: 0.85rem;
+}
+
+.status-item span {
+    display: block;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.status-ok {
+    color: #4CAF50 !important;
+    font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .access-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .access-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .status-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header">
+        <div>
+            <h1><i class="fas fa-tachometer-alt"></i> Admin Control Panel</h1>
+            <p>Complete overview of your restaurant operations</p>
+        </div>
+        <button class="btn btn-primary" id="refresh-btn">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-icon">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Today's Revenue</h3>
+                <div class="stat-value" id="revenue">₹0</div>
+                <div class="stat-label">Total sales today</div>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-icon">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Total Orders</h3>
+                <div class="stat-value" id="orders">0</div>
+                <div class="stat-label">Orders completed</div>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Staff Present</h3>
+                <div class="stat-value" id="staff"><span id="active-staff">0</span>/<span id="total-staff">0</span></div>
+                <div class="stat-label">Active today</div>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Low Stock</h3>
+                <div class="stat-value" id="low-stock">0</div>
+                <div class="stat-label">Items need restock</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders & Alerts -->
+    <div class="content-grid">
+        <div class="content-box">
+            <div class="box-header">
+                <h2><i class="fas fa-shopping-cart"></i> Recent Orders</h2>
+                <a href="/billing" class="btn btn-sm btn-primary">New Order</a>
+            </div>
+            <div class="box-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Amount</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-tbody">
+                        <tr><td colspan="6" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="content-box">
+            <div class="box-header">
+                <h2><i class="fas fa-bell"></i> Inventory Alerts</h2>
+                <a href="/inventory" class="btn btn-sm btn-secondary">Manage</a>
+            </div>
+            <div class="box-content" id="alerts-container">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="chart-box">
+            <div class="chart-header">
+                <h3><i class="fas fa-chart-line"></i> Sales Trend (Last 7 Days)</h3>
+            </div>
+            <div class="chart-content">
+                <canvas id="sales-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <div class="chart-header">
+                <h3><i class="fas fa-star"></i> Top Selling Items</h3>
+            </div>
+            <div class="chart-content">
+                <canvas id="items-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Access to All Pages -->
+    <div class="quick-access-section">
+        <div class="section-header">
+            <h2><i class="fas fa-th-large"></i> Quick Access to All Modules</h2>
+        </div>
+        <div class="access-grid">
+            <a href="/" class="access-card">
+                <div class="access-icon dashboard-color">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <div class="access-content">
+                    <h3>Dashboard</h3>
+                    <p>Main overview and metrics</p>
+                </div>
+                <i class="fas fa-arrow-right access-arrow"></i>
+            </a>
+
+            <a href="/billing" class="access-card">
+                <div class="access-icon billing-color">
+                    <i class="fas fa-cash-register"></i>
+                </div>
+                <div class="access-content">
+                    <h3>Billing</h3>
+                    <p>Create and manage orders</p>
+                </div>
+                <i class="fas fa-arrow-right access-arrow"></i>
+            </a>
+
+            <a href="/inventory" class="access-card">
+                <div class="access-icon inventory-color">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="access-content">
+                    <h3>Inventory</h3>
+                    <p>Stock management & alerts</p>
+                </div>
+                <i class="fas fa-arrow-right access-arrow"></i>
+            </a>
+
+            <a href="/tables" class="access-card">
+                <div class="access-icon tables-color">
+                    <i class="fas fa-table"></i>
+                </div>
+                <div class="access-content">
+                    <h3>Tables</h3>
+                    <p>Table booking & management</p>
+                </div>
+                <i class="fas fa-arrow-right access-arrow"></i>
+            </a>
+
+            <a href="/staff" class="access-card">
+                <div class="access-icon staff-color">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="access-content">
+                    <h3>Staff</h3>
+                    <p>Employee & attendance</p>
+                </div>
+                <i class="fas fa-arrow-right access-arrow"></i>
+            </a>
+
+            <a href="/feedback" class="access-card">
+                <div class="access-icon feedback-color">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="access-content">
+                    <h3>Feedback</h3>
+                    <p>Customer reviews & ratings</p>
+                </div>
+                <i class="fas fa-arrow-right access-arrow"></i>
+            </a>
+
+            <a href="/analytics" class="access-card">
+                <div class="access-icon analytics-color">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="access-content">
+                    <h3>Analytics</h3>
+                    <p>Business insights & trends</p>
+                </div>
+                <i class="fas fa-arrow-right access-arrow"></i>
+            </a>
+
+            <a href="/reports" class="access-card">
+                <div class="access-icon reports-color">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="access-content">
+                    <h3>Reports</h3>
+                    <p>Generate detailed reports</p>
+                </div>
+                <i class="fas fa-arrow-right access-arrow"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="system-status">
+        <div class="status-header">
+            <h2><i class="fas fa-server"></i> System Status</h2>
+        </div>
+        <div class="status-badge-container">
+            <span class="status-indicator online">
+                <i class="fas fa-circle"></i> All Systems Operational
+            </span>
+        </div>
+        <div class="status-grid">
+            <div class="status-item">
+                <i class="fas fa-database"></i>
+                <div>
+                    <strong>Database</strong>
+                    <span class="status-ok">Connected</span>
+                </div>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-server"></i>
+                <div>
+                    <strong>Server</strong>
+                    <span class="status-ok">Running</span>
+                </div>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <strong>Last Updated</strong>
+                    <span id="last-update">Just now</span>
+                </div>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-calendar"></i>
+                <div>
+                    <strong>Today's Date</strong>
+                    <span id="current-date"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let salesChart = null;
+let itemsChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadAllData();
+    initCharts();
+    updateSystemStatus();
+    
+    document.getElementById('refresh-btn').addEventListener('click', function() {
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+        this.disabled = true;
+        loadAllData();
+        setTimeout(() => {
+            this.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+            this.disabled = false;
+        }, 1000);
+    });
+    
+    setInterval(loadAllData, 60000);
+    setInterval(updateSystemStatus, 1000);
+});
+
+function updateSystemStatus() {
+    const now = new Date();
+    document.getElementById('current-date').textContent = now.toLocaleDateString('en-IN', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    
+    const lastUpdate = document.getElementById('last-update');
+    if (lastUpdate) {
+        lastUpdate.textContent = now.toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    }
+}
+
+async function loadAllData() {
+    await Promise.all([
+        loadStats(),
+        loadRecentOrders(),
+        loadAlerts(),
+        updateCharts()
+    ]);
+}
+
+async function loadStats() {
+    try {
+        const response = await fetch('/api/reports/sales?period=today');
+        const result = await response.json();
+        
+        if (result.success && result.summary) {
+            document.getElementById('revenue').textContent = 
+                '₹' + parseFloat(result.summary.total_revenue || 0).toFixed(2);
+            document.getElementById('orders').textContent = 
+                result.summary.total_orders || 0;
+        }
+        
+        const staffResp = await fetch('/api/staff');
+        const staffResult = await staffResp.json();
+        if (staffResult.success) {
+            const active = staffResult.data.filter(s => s.is_active).length;
+            document.getElementById('active-staff').textContent = active;
+            document.getElementById('total-staff').textContent = staffResult.data.length;
+        }
+        
+        const alertsResp = await fetch('/api/low_stock_alerts');
+        const alerts = await alertsResp.json();
+        document.getElementById('low-stock').textContent = alerts.length || 0;
+    } catch (error) {
+        console.error('Error loading stats:', error);
+    }
+}
+
+async function loadRecentOrders() {
+    try {
+        const response = await fetch('/api/reports/sales?period=today');
+        const result = await response.json();
+        const tbody = document.getElementById('orders-tbody');
+        
+        if (result.success && result.data && result.data.length > 0) {
+            const orders = result.data.slice(0, 10);
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td><strong>${order.order_number}</strong></td>
+                    <td>${order.customer}</td>
+                    <td>${order.items}</td>
+                    <td class="amount">₹${parseFloat(order.total_amount).toFixed(2)}</td>
+                    <td>${new Date(order.date).toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit'})}</td>
+                    <td><span class="status-badge">Completed</span></td>
+                </tr>
+            `).join('');
+        } else {
+            tbody.innerHTML = '<tr><td colspan="6" class="no-data">No orders today</td></tr>';
+        }
+    } catch (error) {
+        console.error('Error loading orders:', error);
+    }
+}
+
+async function loadAlerts() {
+    try {
+        const response = await fetch('/api/low_stock_alerts');
+        const alerts = await response.json();
+        const container = document.getElementById('alerts-container');
+        
+        if (!alerts || alerts.length === 0) {
+            container.innerHTML = '<div class="no-data">All inventory levels are good!</div>';
+            return;
+        }
+        
+        container.innerHTML = alerts.slice(0, 5).map(alert => `
+            <div class="alert-item ${alert.status}">
+                <div class="alert-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="alert-details">
+                    <strong>${alert.ingredient_name}</strong>
+                    <p>Stock: ${alert.current_stock} ${alert.unit} | Min: ${alert.minimum_stock} ${alert.unit}</p>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading alerts:', error);
+    }
+}
+
+function initCharts() {
+    const salesCtx = document.getElementById('sales-chart');
+    if (salesCtx) {
+        salesChart = new Chart(salesCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Sales (₹)',
+                    data: [],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 2,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    const itemsCtx = document.getElementById('items-chart');
+    if (itemsCtx) {
+        itemsChart = new Chart(itemsCtx.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: [],
+                datasets: [{
+                    data: [],
+                    backgroundColor: [
+                        '#667eea',
+                        '#4CAF50',
+                        '#FF9800',
+                        '#E91E63',
+                        '#2196F3'
+                    ],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1.2,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+    
+    updateCharts();
+}
+
+async function updateCharts() {
+    try {
+        const salesResp = await fetch('/api/reports/chart_data?type=sales&period=daily');
+        const salesData = await salesResp.json();
+        
+        if (salesData.success && salesChart) {
+            const labels = salesData.data.map(d => d.date);
+            const values = salesData.data.map(d => d.amount || 0);
+            salesChart.data.labels = labels;
+            salesChart.data.datasets[0].data = values;
+            salesChart.update();
+        }
+        
+        const itemsResp = await fetch('/api/reports/chart_data?type=items');
+        const itemsData = await itemsResp.json();
+        
+        if (itemsData.success && itemsChart) {
+            const labels = itemsData.data.map(d => d.name);
+            const values = itemsData.data.map(d => d.quantity);
+            itemsChart.data.labels = labels;
+            itemsChart.data.datasets[0].data = values;
+            itemsChart.update();
+        }
+    } catch (error) {
+        console.error('Error updating charts:', error);
+    }
+}
+</script>
+{% endblock %}

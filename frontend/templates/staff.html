@@ -1,0 +1,1590 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Management - Restaurant System{% endblock %}
+
+{% block content %}
+<div class="staff-container">
+    <!-- Header Section -->
+    <div class="staff-header">
+        <div class="header-content">
+            <h1><i class="fas fa-users"></i> Staff Management</h1>
+            <p>Manage your restaurant staff, attendance, and performance</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" id="add-staff-btn">
+                <i class="fas fa-user-plus"></i> Add Staff
+            </button>
+            <button class="btn btn-secondary" id="attendance-btn">
+                <i class="fas fa-clock"></i> Attendance
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Total Staff</h3>
+                <div class="stat-value">{{ stats.total_staff }}</div>
+                <div class="stat-change positive">Active Members</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Present Today</h3>
+                <div class="stat-value">{{ stats.present_today }}</div>
+                <div class="stat-change">Checked In</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Pending Tasks</h3>
+                <div class="stat-value">{{ stats.pending_tasks }}</div>
+                <div class="stat-change">To Complete</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Avg Performance</h3>
+                <div class="stat-value">{{ "%.1f"|format(stats.avg_performance) }}</div>
+                <div class="stat-change">This Week</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Tabs -->
+    <div class="tab-container">
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="staff-list">
+                <i class="fas fa-list"></i> Staff List
+            </button>
+            <button class="tab-btn" data-tab="attendance">
+                <i class="fas fa-clock"></i> Attendance
+            </button>
+            <button class="tab-btn" data-tab="performance">
+                <i class="fas fa-chart-bar"></i> Performance
+            </button>
+            <button class="tab-btn" data-tab="schedule">
+                <i class="fas fa-calendar"></i> Schedule
+            </button>
+            <button class="tab-btn" data-tab="tasks">
+                <i class="fas fa-tasks"></i> Tasks
+            </button>
+        </div>
+
+        <!-- Staff List Tab -->
+        <div class="tab-content active" id="staff-list">
+            <div class="content-header">
+                <h2>Staff Members</h2>
+                <div class="filters">
+                    <select id="role-filter">
+                        <option value="">All Roles</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Cashier">Cashier</option>
+                        <option value="Waiter">Waiter</option>
+                        <option value="Kitchen Staff">Kitchen Staff</option>
+                    </select>
+                    <input type="text" id="staff-search" placeholder="Search staff...">
+                </div>
+            </div>
+            
+            <div class="staff-grid" id="staff-grid">
+                <!-- Staff cards will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Attendance Tab -->
+        <div class="tab-content" id="attendance">
+            <div class="content-header">
+                <h2>Attendance Management</h2>
+                <div class="date-filters">
+                    <input type="date" id="attendance-start-date">
+                    <input type="date" id="attendance-end-date">
+                    <button class="btn btn-secondary" id="load-attendance">Load</button>
+                </div>
+            </div>
+            
+            <div class="attendance-section">
+                <div class="quick-attendance">
+                    <h3>Quick Clock In/Out</h3>
+                    <div class="clock-controls">
+                        <select id="staff-select">
+                            <option value="">Select Staff Member</option>
+                        </select>
+                        <button class="btn btn-success" id="clock-in-btn">
+                            <i class="fas fa-sign-in-alt"></i> Clock In
+                        </button>
+                        <button class="btn btn-warning" id="clock-out-btn">
+                            <i class="fas fa-sign-out-alt"></i> Clock Out
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="attendance-table-container">
+                    <table class="data-table" id="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Staff Name</th>
+                                <th>Date</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Total Hours</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Attendance data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Tab -->
+        <div class="tab-content" id="performance">
+            <div class="content-header">
+                <h2>Performance Tracking</h2>
+                <div class="performance-filters">
+                    <select id="performance-staff">
+                        <option value="">All Staff</option>
+                    </select>
+                    <input type="date" id="performance-start-date">
+                    <input type="date" id="performance-end-date">
+                    <button class="btn btn-secondary" id="load-performance">Load</button>
+                </div>
+            </div>
+            
+            <div class="performance-charts">
+                <div class="chart-container">
+                    <canvas id="performance-chart"></canvas>
+                </div>
+            </div>
+            
+            <div class="performance-table-container">
+                <table class="data-table" id="performance-table">
+                    <thead>
+                        <tr>
+                            <th>Staff Name</th>
+                            <th>Date</th>
+                            <th>Orders</th>
+                            <th>Bills</th>
+                            <th>Tables</th>
+                            <th>Rating</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Performance data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Schedule Tab -->
+        <div class="tab-content" id="schedule">
+            <div class="content-header">
+                <h2>Staff Schedule</h2>
+                <div class="schedule-controls">
+                    <input type="date" id="schedule-date">
+                    <button class="btn btn-primary" id="create-schedule-btn">
+                        <i class="fas fa-plus"></i> Create Schedule
+                    </button>
+                </div>
+            </div>
+            
+            <div class="schedule-calendar" id="schedule-calendar">
+                <!-- Schedule calendar will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div class="tab-content" id="tasks">
+            <div class="content-header">
+                <h2>Task Management</h2>
+                <button class="btn btn-primary" id="assign-task-btn">
+                    <i class="fas fa-plus"></i> Assign Task
+                </button>
+            </div>
+            
+            <div class="tasks-container">
+                <div class="task-filters">
+                    <select id="task-status-filter">
+                        <option value="">All Tasks</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <select id="task-staff-filter">
+                        <option value="">All Staff</option>
+                    </select>
+                </div>
+                
+                <div class="tasks-grid" id="tasks-grid">
+                    <!-- Tasks will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div id="add-staff-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Staff Member</h3>
+            <span class="close" id="close-add-staff">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="add-staff-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="staff-name">Full Name *</label>
+                        <input type="text" id="staff-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="staff-role">Role *</label>
+                        <select id="staff-role" name="role" required>
+                            <option value="">Select Role</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Cashier">Cashier</option>
+                            <option value="Waiter">Waiter</option>
+                            <option value="Kitchen Staff">Kitchen Staff</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="staff-phone">Phone Number *</label>
+                        <input type="tel" id="staff-phone" name="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="staff-email">Email</label>
+                        <input type="email" id="staff-email" name="email">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="staff-address">Address</label>
+                    <textarea id="staff-address" name="address" rows="3"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="staff-salary">Salary</label>
+                        <input type="number" id="staff-salary" name="salary" min="0" step="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="staff-shift">Preferred Shift</label>
+                        <select id="staff-shift" name="shift_preference">
+                            <option value="Morning Shift">Morning Shift</option>
+                            <option value="Afternoon Shift">Afternoon Shift</option>
+                            <option value="Night Shift">Night Shift</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancel-add-staff">Cancel</button>
+            <button type="submit" form="add-staff-form" class="btn btn-primary">Add Staff</button>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Task Modal -->
+<div id="assign-task-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Assign Task</h3>
+            <span class="close" id="close-assign-task">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="assign-task-form">
+                <div class="form-group">
+                    <label for="task-staff">Assign To *</label>
+                    <select id="task-staff" name="staff_id" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-type">Task Type *</label>
+                    <select id="task-type" name="task_type" required>
+                        <option value="">Select Type</option>
+                        <option value="table_service">Table Service</option>
+                        <option value="billing">Billing</option>
+                        <option value="kitchen">Kitchen Task</option>
+                        <option value="cleaning">Cleaning</option>
+                        <option value="inventory">Inventory</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-description">Description *</label>
+                    <textarea id="task-description" name="description" rows="4" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-priority">Priority</label>
+                    <select id="task-priority" name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancel-assign-task">Cancel</button>
+            <button type="submit" form="assign-task-form" class="btn btn-primary">Assign Task</button>
+        </div>
+    </div>
+</div>
+
+<!-- Create Schedule Modal -->
+<div id="create-schedule-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Create Staff Schedule</h3>
+            <span class="close" id="close-create-schedule">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="create-schedule-form">
+                <div class="form-group">
+                    <label for="schedule-staff">Staff Member *</label>
+                    <select id="schedule-staff" name="staff_id" required>
+                        <option value="">Select Staff Member</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="schedule-shift">Shift *</label>
+                    <select id="schedule-shift" name="shift_id" required>
+                        <option value="1">Morning Shift (9 AM - 3 PM)</option>
+                        <option value="2">Afternoon Shift (3 PM - 9 PM)</option>
+                        <option value="3">Night Shift (9 PM - 3 AM)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="schedule-scheduled-date">Date *</label>
+                    <input type="date" id="schedule-scheduled-date" name="scheduled_date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="schedule-tables">Assigned Tables (optional)</label>
+                    <input type="text" id="schedule-tables" name="assigned_tables" placeholder="e.g., T1, T2, T3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="schedule-counter">Assigned Counter (optional)</label>
+                    <input type="text" id="schedule-counter" name="assigned_counter" placeholder="e.g., Counter 1">
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancel-create-schedule">Cancel</button>
+            <button type="submit" form="create-schedule-form" class="btn btn-primary">Create Schedule</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Global variables
+let currentTab = 'staff-list';
+let staffData = [];
+let attendanceData = [];
+let performanceData = [];
+let tasksData = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeStaffManagement();
+    setupEventListeners();
+    loadInitialData();
+});
+
+function initializeStaffManagement() {
+    // Set default dates
+    const today = new Date().toISOString().split('T')[0];
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    
+    document.getElementById('attendance-start-date').value = weekAgo;
+    document.getElementById('attendance-end-date').value = today;
+    document.getElementById('performance-start-date').value = weekAgo;
+    document.getElementById('performance-end-date').value = today;
+    document.getElementById('schedule-date').value = today;
+}
+
+function setupEventListeners() {
+    // Tab navigation
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            switchTab(this.dataset.tab);
+        });
+    });
+    
+    // Modal controls
+    document.getElementById('add-staff-btn').addEventListener('click', () => showModal('add-staff-modal'));
+    document.getElementById('close-add-staff').addEventListener('click', () => hideModal('add-staff-modal'));
+    document.getElementById('cancel-add-staff').addEventListener('click', () => hideModal('add-staff-modal'));
+    
+    document.getElementById('assign-task-btn').addEventListener('click', () => showModal('assign-task-modal'));
+    document.getElementById('close-assign-task').addEventListener('click', () => hideModal('assign-task-modal'));
+    document.getElementById('cancel-assign-task').addEventListener('click', () => hideModal('assign-task-modal'));
+    
+    document.getElementById('create-schedule-btn').addEventListener('click', () => {
+        const scheduleDate = document.getElementById('schedule-date').value;
+        if (scheduleDate) {
+            document.getElementById('schedule-scheduled-date').value = scheduleDate;
+        }
+        showModal('create-schedule-modal');
+    });
+    document.getElementById('close-create-schedule').addEventListener('click', () => hideModal('create-schedule-modal'));
+    document.getElementById('cancel-create-schedule').addEventListener('click', () => hideModal('create-schedule-modal'));
+    
+    // Form submissions
+    document.getElementById('add-staff-form').addEventListener('submit', handleAddStaff);
+    document.getElementById('assign-task-form').addEventListener('submit', handleAssignTask);
+    document.getElementById('create-schedule-form').addEventListener('submit', handleCreateSchedule);
+    
+    // Attendance controls
+    document.getElementById('clock-in-btn').addEventListener('click', () => recordAttendance(true));
+    document.getElementById('clock-out-btn').addEventListener('click', () => recordAttendance(false));
+    document.getElementById('load-attendance').addEventListener('click', loadAttendanceData);
+    
+    // Performance controls
+    document.getElementById('load-performance').addEventListener('click', loadPerformanceData);
+    
+    // Filters
+    document.getElementById('role-filter').addEventListener('change', filterStaff);
+    document.getElementById('staff-search').addEventListener('input', filterStaff);
+}
+
+function loadInitialData() {
+    loadStaffData();
+    loadStaffSelects();
+    loadScheduleData();
+}
+
+async function loadStaffData() {
+    try {
+        const response = await fetch('/api/staff');
+        const result = await response.json();
+        
+        if (result.success) {
+            staffData = result.data;
+            displayStaffList();
+        } else {
+            showNotification('Error loading staff data: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error loading staff data: ' + error.message, 'error');
+    }
+}
+
+async function loadStaffSelects() {
+    try {
+        const response = await fetch('/api/staff');
+        const result = await response.json();
+        
+        if (result.success) {
+            const staffSelect = document.getElementById('staff-select');
+            const performanceStaffSelect = document.getElementById('performance-staff');
+            const taskStaffSelect = document.getElementById('task-staff');
+            const taskStaffFilter = document.getElementById('task-staff-filter');
+            const scheduleStaffSelect = document.getElementById('schedule-staff');
+            
+            // Clear existing options
+            [staffSelect, performanceStaffSelect, taskStaffSelect, taskStaffFilter, scheduleStaffSelect].forEach(select => {
+                const firstOption = select.querySelector('option');
+                select.innerHTML = '';
+                select.appendChild(firstOption);
+            });
+            
+            // Add staff options
+            result.data.forEach(staff => {
+                const option = new Option(`${staff.name} (${staff.staff_id})`, staff.staff_id);
+                staffSelect.appendChild(option.cloneNode(true));
+                performanceStaffSelect.appendChild(option.cloneNode(true));
+                taskStaffSelect.appendChild(option.cloneNode(true));
+                taskStaffFilter.appendChild(option.cloneNode(true));
+                scheduleStaffSelect.appendChild(option.cloneNode(true));
+            });
+        }
+    } catch (error) {
+        console.error('Error loading staff selects:', error);
+    }
+}
+
+function displayStaffList() {
+    const staffGrid = document.getElementById('staff-grid');
+    
+    if (staffData.length === 0) {
+        staffGrid.innerHTML = '<div class="empty-state">No staff members found</div>';
+        return;
+    }
+    
+    staffGrid.innerHTML = staffData.map(staff => `
+        <div class="staff-card" data-role="${staff.role}">
+            <div class="staff-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="staff-info">
+                <h3>${staff.name}</h3>
+                <div class="staff-role">${staff.role}</div>
+                <div class="staff-id">ID: ${staff.staff_id}</div>
+                <div class="staff-contact">
+                    <i class="fas fa-phone"></i> ${staff.phone}
+                </div>
+                <div class="staff-shift">
+                    <i class="fas fa-clock"></i> ${staff.shift_preference}
+                </div>
+            </div>
+            <div class="staff-actions">
+                <button class="btn btn-sm btn-primary" onclick="editStaff('${staff.staff_id}')">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-sm ${staff.is_active ? 'btn-warning' : 'btn-success'}" 
+                        onclick="toggleStaffStatus('${staff.staff_id}', ${staff.is_active})">
+                    <i class="fas fa-${staff.is_active ? 'pause' : 'play'}"></i>
+                </button>
+            </div>
+            <div class="staff-status ${staff.is_active ? 'active' : 'inactive'}">
+                ${staff.is_active ? 'Active' : 'Inactive'}
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterStaff() {
+    const roleFilter = document.getElementById('role-filter').value;
+    const searchTerm = document.getElementById('staff-search').value.toLowerCase();
+    
+    document.querySelectorAll('.staff-card').forEach(card => {
+        const role = card.dataset.role;
+        const name = card.querySelector('h3').textContent.toLowerCase();
+        const staffId = card.querySelector('.staff-id').textContent.toLowerCase();
+        
+        const matchesRole = !roleFilter || role === roleFilter;
+        const matchesSearch = !searchTerm || name.includes(searchTerm) || staffId.includes(searchTerm);
+        
+        card.style.display = matchesRole && matchesSearch ? 'block' : 'none';
+    });
+}
+
+async function handleAddStaff(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const staffData = Object.fromEntries(formData.entries());
+    
+    try {
+        const response = await fetch('/api/staff', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(staffData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification('Staff member added successfully!', 'success');
+            hideModal('add-staff-modal');
+            e.target.reset();
+            loadStaffData();
+            loadStaffSelects();
+        } else {
+            showNotification('Error adding staff: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error adding staff: ' + error.message, 'error');
+    }
+}
+
+async function recordAttendance(clockIn) {
+    const staffId = document.getElementById('staff-select').value;
+    
+    if (!staffId) {
+        showNotification('Please select a staff member', 'warning');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/staff/${staffId}/attendance`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                clock_in: clockIn,
+                notes: ''
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification(result.message, 'success');
+            if (currentTab === 'attendance') {
+                loadAttendanceData();
+            }
+        } else {
+            showNotification('Error: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error recording attendance: ' + error.message, 'error');
+    }
+}
+
+async function loadAttendanceData() {
+    const startDate = document.getElementById('attendance-start-date').value;
+    const endDate = document.getElementById('attendance-end-date').value;
+    
+    if (!startDate || !endDate) {
+        showNotification('Please select both start and end dates', 'warning');
+        return;
+    }
+    
+    try {
+        const params = new URLSearchParams();
+        if (startDate) params.append('start_date', startDate);
+        if (endDate) params.append('end_date', endDate);
+        
+        const response = await fetch(`/api/staff/attendance?${params}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            attendanceData = result.data;
+            displayAttendanceData();
+        } else {
+            showNotification('Error loading attendance data: ' + result.error, 'error');
+            // Show empty state
+            const tbody = document.querySelector('#attendance-table tbody');
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">Error loading data. Please try again.</td></tr>';
+        }
+    } catch (error) {
+        console.error('Attendance error:', error);
+        showNotification('Error loading attendance data: ' + error.message, 'error');
+        // Show empty state
+        const tbody = document.querySelector('#attendance-table tbody');
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center">Error loading data. Please try again.</td></tr>';
+    }
+}
+
+function displayAttendanceData() {
+    const tbody = document.querySelector('#attendance-table tbody');
+    
+    if (!tbody) {
+        console.error('Attendance table body not found');
+        return;
+    }
+    
+    if (!attendanceData || attendanceData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center">No attendance records found for the selected date range</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = attendanceData.map(record => {
+        const clockIn = record.clock_in_time ? new Date(record.clock_in_time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-';
+        const clockOut = record.clock_out_time ? new Date(record.clock_out_time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-';
+        const totalHours = record.total_hours ? record.total_hours.toFixed(2) + 'h' : '-';
+        const status = record.status || 'unknown';
+        
+        return `
+            <tr>
+                <td>${record.name || 'Unknown'}</td>
+                <td>${record.date || '-'}</td>
+                <td>${clockIn}</td>
+                <td>${clockOut}</td>
+                <td>${totalHours}</td>
+                <td><span class="status ${status.toLowerCase()}">${status}</span></td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+    
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    document.getElementById(tabName).classList.add('active');
+    
+    currentTab = tabName;
+    
+    // Load data for the active tab
+    switch (tabName) {
+        case 'attendance':
+            loadAttendanceData();
+            break;
+        case 'performance':
+            loadPerformanceData();
+            break;
+        case 'schedule':
+            loadScheduleData();
+            break;
+        case 'tasks':
+            loadTasksData();
+            break;
+    }
+}
+
+function showModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+}
+
+function hideModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <span class="notification-message">${message}</span>
+            <button class="notification-close">&times;</button>
+        </div>
+    `;
+
+    // Add to page
+    document.body.appendChild(notification);
+
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 5000);
+
+    // Close button handler
+    notification.querySelector('.notification-close').addEventListener('click', () => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    });
+}
+
+// Placeholder functions for additional features
+async function loadPerformanceData() {
+    // Implementation for loading performance data
+    console.log('Loading performance data...');
+}
+
+async function loadTasksData() {
+    // Implementation for loading tasks data
+    console.log('Loading tasks data...');
+}
+
+async function handleAssignTask(e) {
+    e.preventDefault();
+    // Implementation for assigning tasks
+    console.log('Assigning task...');
+}
+
+async function editStaff(staffId) {
+    // Implementation for editing staff
+    console.log('Editing staff:', staffId);
+}
+
+async function toggleStaffStatus(staffId, isActive) {
+    // Implementation for toggling staff status
+    console.log('Toggling staff status:', staffId, isActive);
+}
+
+async function handleCreateSchedule(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const scheduleData = Object.fromEntries(formData.entries());
+    
+    try {
+        const response = await fetch('/api/staff/schedule', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(scheduleData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification('Schedule created successfully!', 'success');
+            hideModal('create-schedule-modal');
+            e.target.reset();
+            loadScheduleData();
+        } else {
+            showNotification('Error creating schedule: ' + result.error, 'error');
+        }
+    } catch (error) {
+        showNotification('Error creating schedule: ' + error.message, 'error');
+    }
+}
+
+async function loadScheduleData() {
+    try {
+        const scheduleDate = document.getElementById('schedule-date').value;
+        const params = new URLSearchParams();
+        
+        if (scheduleDate) {
+            params.append('start_date', scheduleDate);
+            params.append('end_date', scheduleDate);
+        }
+        
+        const response = await fetch(`/api/staff/schedule?${params}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            displayScheduleData(result.data);
+        } else {
+            showNotification('Error loading schedule: ' + result.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error loading schedule:', error);
+        displayScheduleData([]);
+    }
+}
+
+function displayScheduleData(schedules) {
+    const calendar = document.getElementById('schedule-calendar');
+    
+    if (!schedules || schedules.length === 0) {
+        calendar.innerHTML = `
+            <div style="text-align: center; padding: 3rem; color: #666;">
+                <i class="fas fa-calendar-times" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p style="font-size: 1.1rem;">No schedules found for the selected date</p>
+                <p style="font-size: 0.9rem; color: #999;">Click "Create Schedule" to add a new schedule</p>
+            </div>
+        `;
+        return;
+    }
+    
+    calendar.innerHTML = `
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Staff Name</th>
+                        <th>Date</th>
+                        <th>Shift</th>
+                        <th>Assigned Tables</th>
+                        <th>Assigned Counter</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${schedules.map(schedule => `
+                        <tr>
+                            <td><strong>${schedule.staff_name || 'Unknown'}</strong></td>
+                            <td>${schedule.scheduled_date || '-'}</td>
+                            <td>${schedule.shift_name || 'N/A'}</td>
+                            <td>${schedule.assigned_tables || '-'}</td>
+                            <td>${schedule.assigned_counter || '-'}</td>
+                            <td><span class="status ${schedule.status || 'scheduled'}">${schedule.status || 'Scheduled'}</span></td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+</script>
+
+<style>
+/* Staff Management Styles */
+.staff-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.staff-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.header-content h1 {
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.header-content p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.stat-content h3 {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.stat-change {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.stat-change.positive {
+    color: #4CAF50;
+}
+
+.tab-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+}
+
+.tab-nav {
+    display: flex;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 1.5rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #666;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.tab-btn:hover {
+    background: rgba(102, 126, 234, 0.1);
+    color: #333;
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.tab-content {
+    display: none;
+    padding: 2rem;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.content-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.filters, .date-filters, .performance-filters, .schedule-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.date-filters input[type="date"],
+.performance-filters input[type="date"] {
+    padding: 0.75rem 1rem;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    background: white;
+    min-width: 150px;
+}
+
+.date-filters input[type="date"]:focus,
+.performance-filters input[type="date"]:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.date-filters .btn,
+.performance-filters .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.staff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.staff-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    border: 2px solid transparent;
+}
+
+.staff-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    border-color: #667eea;
+}
+
+.staff-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.staff-info h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.staff-role {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.staff-id, .staff-contact, .staff-shift {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.staff-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.staff-status {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.staff-status.active {
+    background: #d4edda;
+    color: #155724;
+}
+
+.staff-status.inactive {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.btn-sm {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+    font-size: 1.1rem;
+}
+
+.attendance-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.quick-attendance {
+    background: rgba(102, 126, 234, 0.05);
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.quick-attendance h3 {
+    margin: 0 0 1.5rem 0;
+    color: #333;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.clock-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.clock-controls select {
+    flex: 1;
+    min-width: 250px;
+    max-width: 350px;
+    padding: 0.75rem 1rem;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    background: white;
+}
+
+.clock-controls select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.clock-controls .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+    border: none;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #45a049, #3d8b40);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #FF9800, #F57C00);
+    color: white;
+    border: none;
+}
+
+.btn-warning:hover {
+    background: linear-gradient(135deg, #F57C00, #E65100);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 152, 0, 0.3);
+}
+
+.attendance-table-container, .performance-table-container {
+    margin-top: 2rem;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.data-table th,
+.data-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.data-table th {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    font-weight: 600;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.8rem;
+}
+
+.data-table tr:hover {
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.status.present {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status.absent {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* Modal Styles */
+.modal {
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-header {
+    padding: 2rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    border-radius: 20px 20px 0 0;
+}
+
+.modal-header h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.modal-body {
+    padding: 2rem;
+}
+
+.modal-footer {
+    padding: 1.5rem 2rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 0 0 20px 20px;
+}
+
+.close {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #666;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.close:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    background: white;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Notification Styles */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 3000;
+    max-width: 400px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: slideInRight 0.3s ease;
+}
+
+.notification-success {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.notification-error {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+    color: white;
+}
+
+.notification-warning {
+    background: linear-gradient(135deg, #FF9800, #F57C00);
+    color: white;
+}
+
+.notification-info {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+    color: white;
+}
+
+.notification-content {
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-left: 1rem;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .staff-container {
+        padding: 1rem;
+    }
+    
+    .staff-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .header-actions {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .tab-nav {
+        flex-wrap: wrap;
+    }
+    
+    .tab-btn {
+        flex: none;
+        min-width: 120px;
+    }
+    
+    .staff-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .content-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+    
+    .filters, .date-filters, .performance-filters, .schedule-controls {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .clock-controls {
+        flex-direction: column;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
